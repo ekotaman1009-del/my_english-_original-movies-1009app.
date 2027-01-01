@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>往復リスニング 忘却曲線 108 v5</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #273549;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dim: #0c4a6e;
+    --ok: #22c55e;
+    --ok-dim: rgba(34, 197, 94, 0.16);
+    --bad: #ef4444;
+    --bad-dim: rgba(239, 68, 68, 0.16);
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Yu Gothic UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 64px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
+  }
+  h1 { font-size: 18px; margin: 0; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .badge {
+    background: var(--card); border: 1px solid var(--border); border-radius: 99px;
+    padding: 3px 10px; font-size: 12.5px; font-weight: 600;
+  }
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; margin-bottom: 14px;
+  }
+  .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select {
+    background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; font-size: 14px; cursor: pointer;
+  }
+  button:hover { background: var(--card-hover); }
+  button.primary { background: var(--accent-dim); border-color: var(--accent); color: #e0f2fe; font-weight: 600; }
+  button.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  .small-btn { padding: 6px 10px; font-size: 12.5px; }
+
+  .meta-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tag {
+    font-size: 12px; padding: 2px 10px; border-radius: 99px;
+    background: rgba(56, 189, 248, 0.15); color: var(--accent);
+  }
+  .lv-tag {
+    font-size: 12px; padding: 2px 10px; border-radius: 99px;
+    background: rgba(245, 158, 11, 0.16); color: #fde68a;
+  }
+  .box {
+    background: #0f172a; border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; margin-top: 10px; text-align: left;
+  }
+  .box-title { font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .en-text { font-size: 18px; font-weight: 600; }
+  .ja-text { font-size: 14px; color: #cbd5e1; margin-top: 6px; }
+  .blur { filter: blur(9px); user-select: none; cursor: pointer; }
+
+  .audio-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+  .srs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .srs-btn { padding: 12px 8px; font-size: 14px; font-weight: 600; }
+  .srs-btn small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .srs-again { border-color: var(--bad); background: var(--bad-dim); color: #fecaca; }
+  .srs-good { border-color: var(--ok); background: var(--ok-dim); color: #bbf7d0; }
+  .srs-easy { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); color: #bae6fd; }
+
+  .top-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--muted); gap: 8px; flex-wrap: wrap; }
+  .hidden { display: none !important; }
+  dialog {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 12px; width: min(560px, 92vw); padding: 18px;
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+  textarea {
+    width: 100%; height: 110px; background: #0f172a; color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-family: Consolas, monospace; font-size: 12px;
+  }
+  @media (max-width: 540px) {
+    .srs-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>往復リスニング 忘却曲線 108</h1>
+    <div class="stats">
+      <span class="badge" id="dueBadge">復習待ち: 0</span>
+      <span class="badge" id="streakBadge">連続: 0日</span>
+      <select id="voiceSelect" class="small-btn" title="音声ボイス切替">
+        <option value="auto">声: 自動</option>
+        <option value="v1">声1: 女性系</option>
+        <option value="v2">声2: 男性系</option>
+        <option value="v3">声3: 別候補</option>
+      </select>
+      <button class="small-btn" id="openSaveBtn">引継ぎ</button>
+    </div>
+  </header>
+
+  <section id="homeView" class="panel">
+    <span class="label">カテゴリーを選ぶ（各36セット・計108セット）</span>
+    <div class="row" id="catRow" style="margin-bottom: 14px;">
+      <button class="active" data-cat="all">すべて (108)</button>
+      <button data-cat="travel">海外旅行 (36)</button>
+      <button data-cat="work">仕事 (36)</button>
+      <button data-cat="daily">日常表現 (36)</button>
+    </div>
+
+    <span class="label">難易度フィルター</span>
+    <div class="row" id="lvRow" style="margin-bottom: 16px;">
+      <button class="active" data-lv="all">全レベル</button>
+      <button data-lv="easy">Lv.1-2（基本）</button>
+      <button data-lv="mid">Lv.3（条件・変更）</button>
+      <button data-lv="hard">Lv.4-5（トラブル・難）</button>
+    </div>
+
+    <div class="row" style="justify-content: space-between; align-items: center;">
+      <label class="label" style="margin: 0; display: flex; align-items: center; gap: 6px;">
+        <input type="checkbox" id="hideReplyChk" checked> 相手の返答は最初はぼかす（リスニング優先）
+      </label>
+      <button class="primary" id="startBtn" style="padding: 12px 26px; font-size: 15px;">▶ スタート（シャッフル）</button>
+    </div>
+    <p class="ja-text" id="homeSummary" style="margin-top: 12px;"></p>
+    <p class="ja-text" id="voiceInfo" style="margin-top: 4px; font-size: 12px; color: var(--muted);"></p>
+  </section>
+
+  <section id="studyView" class="panel hidden">
+    <div class="top-actions">
+      <button class="small-btn" id="backHomeBtn">← 設定へ</button>
+      <span id="sessionInfo">残り 0 セット</span>
+    </div>
+
+    <div class="meta-row">
+      <span class="tag" id="cardCat"></span>
+      <span class="lv-tag" id="cardLv"></span>
+    </div>
+
+    <div class="box">
+      <div class="box-title">1. あなたが言う（自然でシンプル）</div>
+      <div class="en-text" id="userEn"></div>
+      <div class="ja-text" id="userJa"></div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">2. 相手の返答（聞き取り対象・タップで表示）</div>
+      <div class="en-text blur" id="replyEn"></div>
+      <div class="ja-text hidden" id="replyJa"></div>
+    </div>
+
+    <div class="audio-bar">
+      <button id="playUserBtn">🗣 自分の文</button>
+      <button class="primary" id="playReplyFastBtn">⚡ 相手の返答（早口 1.25x）</button>
+      <button id="playReplyNormBtn">🔊 相手の返答（1.0x）</button>
+      <button id="playReplySlowBtn">🐢 相手の返答（0.75x）</button>
+    </div>
+
+    <button class="primary" id="revealBtn" style="margin-top: 14px; width: 100%; padding: 12px;">返答のテキストと和訳を見る</button>
+
+    <div class="srs-grid hidden" id="srsButtons">
+      <button class="srs-btn srs-again" data-q="0">忘れた<small>すぐ再出題</small></button>
+      <button class="srs-btn srs-good" data-q="1">わかった<small>1日後</small></button>
+      <button class="srs-btn srs-easy" data-q="2">余裕<small>3日後</small></button>
+    </div>
+  </section>
+
+  <section id="doneView" class="panel hidden" style="text-align: center; padding: 34px 20px;">
+    <h2 style="margin: 0 0 8px;">今日の分は完了！</h2>
+    <p class="ja-text" id="doneMsg"></p>
+    <div class="audio-bar" style="margin-top: 18px;">
+      <button class="primary" id="extraBtn">先取りで続ける</button>
+      <button id="doneHomeBtn">設定に戻る</button>
+    </div>
+  </section>
+</div>
+
+<dialog id="saveDialog">
+  <h3 style="margin: 0 0 8px;">セーブコード（PC ⇄ iPad 引継ぎ）</h3>
+  <textarea id="saveCodeBox"></textarea>
+  <div class="row" style="justify-content: flex-end; margin-top: 10px;">
+    <button id="copySaveBtn">コピー</button>
+    <button class="primary" id="loadSaveBtn">読込</button>
+    <button id="closeSaveBtn">閉じる</button>
+  </div>
+</dialog>
+
+<script>
+const STORAGE_KEY = "srs_pair_trainer_v5";
+const CAT_LABEL = { travel: "海外旅行", work: "仕事", daily: "日常表現" };
+
+const TRAVEL_SETS = [
+  [1, "Excuse me, do foreign visitors use a different entrance?", "すみません、外国人は別の入り口から入りますか？",
+    "Yes, foreign visitors need to use the lane on the far right. Walk past the turnstiles and go to the staffed counter.", "はい、外国人の方は一番右のレーンを使ってください。改札を通り過ぎて有人カウンターへ行ってください。"],
+  [1, "One-way or round-trip for the cable car?", "ケーブルカーは片道ですか、往復ですか？",
+    "Most people buy a round-trip ticket because the walk down takes over an hour. Just keep the stub in case they check it at the top.", "下りは1時間以上かかるので往復を買う人が多いです。上で確認されることがあるので半券は持っておいてください。"],
+  [2, "Excuse me, can I buy the museum ticket online?", "すみません、美術館のチケットはオンラインで買えますか？",
+    "Foreign passports can't complete the online checkout here. Go slightly right and forward to the ticket office with a staff member.", "ここでは海外パスポートだとオンライン決済ができません。少し右に行って前に進むと、スタッフがいるチケット売り場があります。"],
+  [2, "Do I need to scan this QR code on the paper?", "この紙のQRコードを読み込む必要がありますか？",
+    "Scan that code with your camera, open the web page, and buy the admission pass there. Then show the confirmation screen at Gate B.", "カメラでそのコードを読み込んでWebページを開き、そこで入場パスを買ってください。そのあとBゲートで確認画面を見せてください。"],
+  [2, "I have a mobile ticket, not a paper one.", "紙のチケットじゃなくて、モバイルチケットを持っています。",
+    "Open the booking page, switch to the QR pass tab, and hold it against the reader on your left. If it flashes red, step over to the desk.", "予約ページを開いてQRパスのタブに切り替え、左側の読み取り機にかざしてください。赤く光ったら窓口へ回ってください。"],
+  [3, "Sorry, the gate won't take my overseas card.", "すみません、ゲートで海外カードが通りません。",
+    "That happens with some foreign cards at the kiosk. Head right to the manned counter and pay there with your passport.", "券売機だと一部の海外カードで弾かれます。右の有人カウンターに行って、パスポートと一緒にそこで払ってください。"],
+  [3, "Where is the staffed counter for this attraction?", "この施設の有人カウンターはどこにありますか？",
+    "Turn right at the security arch and walk straight to the glass booth. They can issue printed tickets and check group vouchers.", "セキュリティゲートで右に曲がり、ガラスのブースまでまっすぐ進んでください。紙のチケット発行やバウチャー確認ができます。"],
+  [3, "Does the cable car run both ways this afternoon?", "今日の午後はケーブルカーは往復とも動いていますか？",
+    "Yes, cabins run every ten minutes until 5:30 p.m. If wind picks up later, the final descent may move up by thirty minutes.", "はい、17時半まで10分おきに運行しています。後で風が強くなったら最終の下りが30分早まることがあります。"],
+  [4, "I scanned the poster, but the site won't load.", "ポスターを読み込んだのですが、サイトが開きません。",
+    "Connect to the free museum Wi-Fi first, or ask the staff for a printed QR sheet. The counter can also sell you a single-entry pass.", "先に無料の館内Wi-Fiにつなぐか、スタッフに印刷されたQRシートをもらってください。カウンターでも単発の入場券を買えます。"],
+  [4, "They told me to use another gate. Which way?", "別のゲートに行くように言われたのですが、どちらですか？",
+    "Don't queue with the local ID lane. Go to the far-right gate, scan the wall code to register, and wait for the attendant.", "現地のIDレーンには並ばないでください。一番右のゲートへ行き、壁のコードを読み込んで登録し、係員を待ってください。"],
+  [4, "Can I buy a one-way cable car ticket up only?", "ケーブルカーは上りだけの片道チケットを買えますか？",
+    "We sell single-ride tickets at the window, though you can't upgrade to a discount return later. Check the trail map before you decide.", "窓口で片道券は売っていますが、あとから割引の往復券へ変更はできません。決める前に登山道マップを確認してください。"],
+  [5, "My app QR expired right before the gate.", "ゲートの直前でアプリのQRが期限切れになりました。",
+    "Refresh the booking page and pull down to reload the code. If signal is still dead, step aside to the manual lane with your order ID.", "予約ページを更新して下にスワイプし、コードを再読み込みしてください。電波が戻らなければ注文IDを持って有人レーンへ寄ってください。"],
+  [2, "Do I need to download the official app first?", "先に公式アプリをダウンロードする必要がありますか？",
+    "No need to install it if you just open the booking page in your browser. Scan the sign by the door and confirm your entry time.", "ブラウザで予約ページを開くだけならインストール不要です。ドア横の表示を読み込んで入場時間を確定してください。"],
+  [2, "Can I show my PDF voucher at the gate?", "ゲートでPDFのバウチャーを見せれば入れますか？",
+    "PDFs aren't accepted at the auto-gate. Go right to the service desk and they'll exchange it for a barcode wristband.", "自動ゲートではPDFは使えません。右のサービスデスクに行くとバーコード付きのリストバンドと交換してくれます。"],
+  [3, "Where do I buy the round-trip ropeway pass?", "ロープウェイの往復パスはどこで買えますか？",
+    "Head down the ramp to the lower station, then go right past the lockers. The staffed booth takes both cash and card.", "スロープを下って下の駅へ行き、ロッカーを通り過ぎて右です。有人ブースは現金もカードも使えます。"],
+  [3, "Is there a separate queue for ID verification?", "本人確認用の別の列はありますか？",
+    "Yes, passport holders go to Counter 1 on the far side. Have your booking email open so the agent can match the name quickly.", "はい、パスポートの方は一番奥の1番カウンターです。係員がすぐ名前を照合できるよう予約メールを開いておいてください。"],
+  [3, "The sign says scan here, then what?", "ここにスキャンしろと書いてありますが、次はどうしますか？",
+    "Fill in the short visitor form on the web page, then screenshot the QR code. Walk to Gate C and hold the phone face-down on the glass.", "Webページの簡単な来館者フォームを入力してQRをスクショしてください。Cゲートへ行き、スマホを裏返してガラスにかざしてください。"],
+  [4, "The staff pointed to a paper slip. What is this?", "スタッフが紙の控えを指差したのですが、これは何ですか？",
+    "That's a time-slot transfer slip for the next entry wave. Wait by the blue bench until your number flashes on the board.", "次の入場枠への時間指定券です。電光掲示板に番号が出るまで青いベンチでお待ちください。"],
+  [4, "Online tickets say sold out. Any counter stock?", "オンラインは売り切れ表示ですが、窓口在庫はありますか？",
+    "We keep a small quota at the window for walk-in guests. Go around the corner to Ticket Desk 3 before 2 p.m.", "窓口用に当日枠を少し残しています。14時までに角を曲がって3番チケット窓口へ行ってください。"],
+  [4, "Can I use the cable car one way and hike down?", "ケーブルカーは片道にして、下りは歩けますか？",
+    "Yes, buy a one-way ascent ticket at the kiosk, then check in at the summit gate. Just note the trail closes at 4:30 p.m.", "はい、券売機で上り片道券を買って山頂ゲートで受付してください。ただし登山道は16時半に閉まります。"],
+  [5, "The gate rejected my passport scan twice.", "ゲートでパスポートのスキャンが2回弾かれました。",
+    "Wipe the photo page and try the manual lane on the right. An attendant will enter the number and print a temporary pass.", "顔写真ページを拭いて右の有人レーンを試してください。係員が番号を入力して一時パスを発行します。"],
+  [5, "I bought the wrong date on the web page.", "Webページで日付を間違えて買ってしまいました。",
+    "Don't scan it at the turnstile—it will lock the code. Go to the customer booth on the left and ask for a one-time date swap.", "改札でスキャンしないでください、コードがロックされます。左の案内ブースに行って日付変更を相談してください。"],
+  [1, "Excuse me, could you tell me where the restroom is?", "すみません、トイレはどこか教えていただけますか？",
+    "Go straight past the ticket gates and turn left near the elevator. You'll see the signs right before the lounge.", "改札をまっすぐ抜けてエレベーター付近で左に曲がってください。ラウンジの手前に案内表示が見えます。"],
+  [2, "I think I'd like a late checkout if that's possible.", "可能であればレイトチェックアウトをお願いしたいのですが。",
+    "We can hold your room until 1 p.m. for a small fee. If you just need to leave your bags, our bell desk stores them for free.", "少額の追加料金で13時までお部屋をお取りできます。荷物だけ預けたい場合はベルデスクで無料でお預かりします。"],
+  [2, "Could I get one ticket to the central station, please?", "中央駅までのチケットを1枚いただけますか？",
+    "Platform 4 has the next express train in six minutes. Make sure you get in the front cars because the back ones detach halfway.", "4番線から6分後に急行が出ます。途中で後ろの車両が切り離されるので、必ず前寄りの車両に乗ってください。"],
+  [3, "I think the room is a bit too cold tonight.", "今夜は部屋が少し寒すぎる気がします。",
+    "I'll send maintenance up to check the thermostat right now. In the meantime, there's an extra blanket in the closet.", "今すぐメンテナンスを向かわせてサーモスタットを確認させます。それまでの間、クローゼットに予備の毛布があります。"],
+  [3, "Excuse me, can I pay by credit card here?", "すみません、ここはクレジットカードで払えますか？",
+    "Visa and Mastercard work fine, though our tap reader is down today. You'll need to insert the chip and enter your PIN.", "VisaとMastercardは使えますが、今日はタッチ決済の端末が故障しています。チップを差し込んで暗証番号を入れてください。"],
+  [3, "Sorry to bother you, I think I'm on the wrong platform.", "すみません、ホームを間違えたみたいです。",
+    "No worries, it happens all the time. Take the stairs down to the concourse and follow the green signs to Track 9.", "気にしないで、よくあることです。階段でコンコースに降りて、緑の表示に従って9番線へ向かってください。"],
+  [4, "I think I lost my passport, what should I do?", "パスポートをなくしたかもしれないのですが、どうすればいいですか？",
+    "First, go back to the last restaurant or taxi company you used and check. If it's still missing, head to the police station two blocks south for a report.", "まず最後に使った飲食店かタクシー会社に確認してください。それでもなければ2ブロック南の警察署に行って紛失届を出してください。"],
+  [4, "My bag isn't on the schedule board yet. Is it delayed?", "案内表示にまだ荷物が出ていません。遅れているのでしょうか？",
+    "Please bring your baggage claim tag to Desk B in the arrivals hall. We'll file a delayed bag report and deliver it to your hotel once found.", "到着ロビーのBカウンターに手荷物の控えをお持ちください。遅延届を作成し、見つかり次第ホテルへ配送します。"],
+  [4, "Sorry, I missed my flight. Can I still catch the next one?", "すみません、飛行機に乗り遅れました。次の便に乗れますか？",
+    "Don't leave the secure area yet. Go to the transfer desk right behind you and ask for standby on the next departure.", "まだ制限エリアから出ないでください。すぐ後ろの乗り継ぎカウンターに行って、次の便の空席待ちを頼んでください。"],
+  [5, "I think my card was charged twice for this stay.", "この宿泊でカードが二重請求されている気がします。",
+    "One of those is usually a temporary hold that drops off in three business days. Keep your receipt and check your statement next week before disputing it.", "片方は通常3営業日で消える仮押さえです。レシートを保管し、来週明細を確認してから異議申し立てをしてください。"],
+  [5, "The train stopped. Do you know what the timetable is now?", "電車が止まりました。今後の運行予定はわかりますか？",
+    "Power is out on the line ahead, so stay on board for updates. Once they clear the tracks, shuttle buses will run from the next station.", "前方の路線で停電しているので、案内が出るまで車内でお待ちください。線路の復旧後、次の駅から振替バスが出ます。"],
+  [5, "Excuse me, could you help me find a doctor nearby?", "すみません、近くの病院を探すのを手伝ってもらえますか？",
+    "There's a walk-in clinic open until 9 p.m. across the square. Bring your passport and travel insurance details to the front desk.", "広場の向かいに21時までやっている予約不要のクリニックがあります。パスポートと海外旅行保険の情報を受付に出してください。"],
+  [4, "Is there a pharmacy open nearby for basic meds?", "近くに開いている薬局はありますか？",
+    "There's a 24-hour pharmacy two blocks down on the left. Ask the pharmacist for the active ingredient rather than a brand name.", "2ブロック先の左側に24時間営業の薬局があります。商品名ではなく有効成分を薬剤師に聞いてください。"],
+  [5, "I think my rental car has a flat tire.", "レンタカーがパンクしたみたいです。",
+    "Pull completely off the shoulder and turn on your hazard lights. Call roadside assistance with your agreement number and stay behind the guardrail.", "路肩に完全に寄せてハザードランプをつけてください。契約番号を控えてロードサービスに呼び、ガードレールの外で待ってください。"]
+];
+
+const WORK_SETS = [
+  [1, "Could you send the file again when you have a moment?", "お時間のあるときにファイルを再送してもらえますか？",
+    "Sure, I'll resend it as a PDF in a minute. The spreadsheet had a broken link on tab three.", "もちろん、1分以内にPDFで再送します。スプレッドシートの3枚目のタブにリンク切れがありました。"],
+  [2, "Do you think a deadline change is possible here?", "締め切りの変更は可能でしょうか？",
+    "Friday works if you drop the appendix. Otherwise, please send the draft by noon tomorrow so I can review it.", "付録を外すなら金曜で大丈夫です。そうでなければ、私が確認できるよう明日正午までに下書きを送ってください。"],
+  [2, "Sorry, I think your audio is cutting out a bit.", "すみません、音声が少し途切れているみたいです。",
+    "Try turning off your camera and rejoining the call. If that fails, drop your comments in the chat box.", "カメラを切って入り直してみてください。ダメならチャット欄にコメントを書いてください。"],
+  [3, "I think the numbers on this sheet don't match.", "このシートの数字が合っていない気がします。",
+    "Check the currency conversion date on row twelve. We updated the FX rate after the morning cutoff.", "12行目の為替換算日を確認してください。午前の締め切り後にレートを更新しました。"],
+  [3, "Do we need approval before moving forward?", "進める前に承認が必要でしょうか？",
+    "Yes, anything over five thousand needs VP sign-off. Attach the vendor quote to the ticket first.", "はい、5,000超はVPの承認が必要です。まずチケットに見積書を添付してください。"],
+  [3, "Could we move the meeting a little later today?", "今日の会議を少し後ろにずらせますか？",
+    "Push it to 4 p.m. and keep it to twenty minutes. Two people have a hard stop at 4:30.", "16時にずらして20分で終わらせてください。2人が16時半に抜けないといけません。"],
+  [4, "It looks like the client rejected the draft.", "クライアントが案を却下したようです。",
+    "They didn't like the fee structure, not the analysis itself. Pull the slide deck and prepare two simpler options by tomorrow.", "分析自体ではなく手数料体系が気に入らなかったようです。スライドを引き上げて、明日までにシンプルな案を2つ用意してください。"],
+  [4, "I think the system is down right now.", "今システムが落ちているみたいです。",
+    "IT is already working on it, so don't re-submit anything. Save your notes locally and wait for the status update.", "情シスが対応中なので再送信はしないでください。メモはローカルに保存して状況連絡を待ってください。"],
+  [4, "I feel like the scope is expanding a bit.", "依頼範囲が少し広がっている気がします。",
+    "Log the extra requests separately and flag them to the PM. We shouldn't absorb them without a revised timeline.", "追加要望は別で記録してPMに共有してください。スケジュールを見直さずに抱え込むべきではありません。"],
+  [5, "Compliance flagged a point on this draft.", "コンプラからこの案に指摘が入りました。",
+    "Remove the forward-looking claim on page four and add a disclaimer. Hold external distribution until legal clears it.", "4ページの将来見通しに関する記述を削除して免責文言を入れてください。法務のOKが出るまで社外配布は止めてください。"],
+  [5, "It seems the vendor missed the delivery window.", "業者が納品枠に遅れたようです。",
+    "Ask for a written root-cause note and confirm the exact revised ETA. Meanwhile, check if we have backup inventory.", "書面での原因報告を求め、修正後の到着予定時刻を確定させてください。並行して代替在庫があるか確認してください。"],
+  [5, "Do you think we should pause this project for now?", "この案件は一旦止めた方がいいと思いますか？",
+    "Freeze new spend immediately, but finish the current export so we don't lose work. Send a brief note to stakeholders today.", "新規支出は即凍結しつつ、作業が消えないよう今の出力だけは終えてください。今日中に関係者に短い連絡を出してください。"],
+  [1, "Could you share the dial-in link for the call?", "会議の接続リンクを共有してもらえますか？",
+    "I just pasted it into the calendar invite. If you're on mobile, use the browser option instead of the old app.", "カレンダー招待に貼り付けました。スマホなら古いアプリではなくブラウザ版を使ってください。"],
+  [1, "Is there an updated agenda for today's review?", "今日のレビュー用に更新されたアジェンダはありますか？",
+    "Yes, we cut the Q1 recap and moved straight to the forecast. Look at the shared doc for the time splits.", "はい、Q1の振り返りを省いてすぐ見通しに入ります。時間配分は共有ドキュメントを見てください。"],
+  [2, "Can I get a quick recap of what was decided?", "決まったことだけ簡単にまとめてもらえますか？",
+    "We approved the pilot budget and held the pricing change. Sarah is sending the action items by 5 p.m.", "パイロット予算は承認し、価格変更は見送りました。17時までにサラがアクションアイテムを送ります。"],
+  [2, "Do you want me to CC the rest of the team?", "残りのメンバーもCCに入れた方がいいですか？",
+    "Only include the leads for now so the thread stays clean. We'll post the final summary in the main channel.", "スレッドを散らかさないよう今はリードだけで大丈夫です。最終まとめはメインチャンネルに投稿します。"],
+  [2, "Could you clarify what 'TBD' means on slide six?", "6枚目のスライドのTBDの意味を教えてもらえますか？",
+    "It means we're still confirming the tax treatment with external counsel. Expect an update before Thursday's committee.", "外部顧問と税務上の扱いを最終確認中という意味です。木曜の委員会前にアップデートが出ます。"],
+  [3, "I think the assumptions are a bit aggressive.", "前提条件が少し強気すぎる気がします。",
+    "Try running a flat-occupancy case alongside the base model. That way the board can see the downside cushion.", "ベースモデルと並べて稼働横ばいケースも回してみてください。取締役会が下振れ耐性を確認できます。"],
+  [3, "Should we wait for the final invoice before booking?", "計上する前に最終の請求書を待つべきですか？",
+    "Book an accrual for now using the purchase order. Adjust it once the actual bill clears accounting next week.", "今は発注書ベースで未払いを計上してください。来週経理で実請求が確定したら調整します。"],
+  [3, "Can you walk me through the variance on line eight?", "8行目の差異について順を追って説明してもらえますか？",
+    "Half of it is timing from the delayed maintenance billing. The rest comes from higher utility rates in August.", "半分は保守請求のズレによる時期差です。残りは8月の光熱費単価の上昇によるものです。"],
+  [3, "I think we need another reviewer on this memo.", "このメモにはもう一人レビュアーが必要だと思います。",
+    "Ask Operations to check the SLA wording before it goes out. They'll catch any operational promises we can't keep.", "出す前にオペレーション部にSLAの文言を確認してもらってください。守れない運用約束を拾ってくれます。"],
+  [4, "The data feed stopped updating an hour ago.", "データフィードが1時間前から更新されていません。",
+    "Check if the API token expired at midnight. If it did, rotate the key in the vault and trigger a manual backfill.", "深夜にAPIトークンが切れていないか確認してください。切れていたらボールトで鍵を更新し、手動で過去分を補完してください。"],
+  [4, "I think we're going to miss the reporting cutoff.", "報告の締め切りに間に合いそうにありません。",
+    "Send a preliminary note with confirmed figures before the deadline. Flag the two pending items and give an exact ETA.", "期限前に確定済みの数字で速報を送ってください。未確定の2項目を明記し、確定予定時刻を伝えてください。"],
+  [4, "The counterparty wants to redline the indemnity clause.", "相手方が補償条項の修正を求めてきています。",
+    "Push back on uncapped liability first, but stay flexible on the notice period. Send our counter-draft to legal for a quick look.", "上限なし責任にはまず抵抗しつつ、通知期間では柔軟でいてください。対案を法務に送って軽く見てもらってください。"],
+  [4, "I noticed two conflicting versions in the drive.", "ドライブに矛盾する2つのバージョンがあるのに気づきました。",
+    "Lock the folder and verify the timestamps with the analyst. Archive both drafts after merging the edits into a single file.", "フォルダをロックしてアナリストとタイムスタンプを確認してください。編集を1ファイルに統合したら両方ともアーカイブしてください。"],
+  [5, "An investor asked about the debt maturity wall.", "投資家から借入の返済集中について質問が来ました。",
+    "Highlight the refinancing completed last quarter and the undrawn credit line. Keep the answer grounded in the latest disclosure.", "前四半期に終えたリファイナンスと未実行のコミットメントラインを強調してください。最新の開示資料をベースに答えてください。"],
+  [5, "Auditors requested supporting leases for three assets.", "監査人から3物件の裏付け賃貸借契約を求められました。",
+    "Pull the executed agreements and the latest rent roll from the data room. Log the request number so we can track sign-off.", "データルームから締結済みの契約書と最新のレントロールを出してください。承認を追えるよう依頼番号を記録してください。"],
+  [5, "A key tenant asked for a rent deferral.", "主要テナントから賃料の支払い猶予を求められました。",
+    "Review their cash reserves and lease guarantee before replying. Don't agree to anything until asset management signs off.", "返信前に手元資金と保証条件を確認してください。AMの承認が出るまで何にも合意しないでください。"],
+  [5, "The board packet has a typo on the cover.", "取締役会資料の表紙に誤字があります。",
+    "Swap the PDF on the portal immediately and notify the secretariat. Print fresh copies for the room before the meeting starts.", "ポータルのPDFをすぐ差し替えて事務局に連絡してください。会議が始まる前に会場用の刷り直しを用意してください。"],
+  [5, "We got a last-minute regulatory inquiry.", "直前で当局から照会が来ました。",
+    "Route it straight to compliance and freeze any public comments. Gather the original emails in a read-only folder for review.", "そのままコンプラに回して対外コメントは止めてください。確認用に元のメールを読み取り専用フォルダに集めてください。"],
+  [2, "Could you book a small room for a quick sync?", "ちょっとしたすり合わせ用に小会議室を押さえてもらえますか？",
+    "Room 4B is open from 2 to 2:30. I'll send the invite now so nobody double-books it.", "4Bが14時から14時半まで空いています。ダブルブッキングされないよう今すぐ招待を送ります。"],
+  [3, "Do we have a template for this vendor memo?", "この業者向けメモのテンプレートはありますか？",
+    "Yes, it's in the procurement wiki under 'Standard Notices'. Just update the effective date and contact block.", "はい、調達Wikiの「Standard Notices」にあります。発効日と連絡先欄だけ更新してください。"],
+  [3, "Should I attach the raw CSV or just the chart?", "生のCSVも付けるべきですか、それともグラフだけでいいですか？",
+    "Attach the summary chart in the email and link the CSV. Large attachments sometimes get quarantined by external mail servers.", "メールには要約グラフを添付してCSVはリンクにしてください。大きい添付ファイルは社外メールで隔離されることがあります。"],
+  [4, "The presenter hasn't joined and it's 10:02.", "10時2分ですが発表者がまだ入っていません。",
+    "Ping them on chat while we cover the housekeeping notes. If there's no reply by 10:05, flip the order and start with Q2.", "事務連絡をしている間にチャットで連絡してください。10時5分までに返事がなければ順番を入れ替えてQ2から始めてください。"],
+  [4, "I think the FX hedge ratio is off by two points.", "為替ヘッジ比率が2ポイントずれている気がします。",
+    "Recalculate using spot at market close rather than the morning fix. Bring the updated sheet to the treasury check-in.", "朝の仲値ではなく引けのスポットで再計算してください。財務の確認会議に更新版を持ってきてください。"],
+  [5, "The valuation report came in lower than expected.", "鑑定評価額が想定より低く出ました。",
+    "Check the cap-rate assumptions and comparable sales first. Don't leak the draft number until we review the methodology with the appraiser.", "まず還元利回りの前提と取引事例を確認してください。鑑定士と手法を確認するまで暫定値を漏らさないでください。"]
+];
+
+const DAILY_SETS = [
+  [1, "I think I'm running about five minutes late.", "5分ほど遅れそうです。",
+    "No problem at all, I'll grab a table and wait. Order whatever coffee you want when you get here.", "全然大丈夫、席取って待ってるよ。着いたら好きなコーヒー頼んで。"],
+  [2, "The rain looks pretty heavy out there.", "外、結構雨が強そうだね。",
+    "Yeah, the forecast says it peaks around six. Let's take the subway instead of walking.", "うん、6時頃にピークらしいよ。歩くのやめて地下鉄にしよう。"],
+  [2, "Do you want to skip dinner tonight?", "今夜はごはん抜く？",
+    "I had a huge lunch, so something light works for me. Soup or fruit is plenty.", "昼にがっつり食べたから軽めでいいよ。スープかフルーツで十分。"],
+  [3, "I think I forgot my charger at home.", "充電器を家に忘れたみたい。",
+    "I have a spare USB-C cable in my bag, not the brick though. Use my power bank if you're under twenty percent.", "カバンに予備のUSB-Cケーブルはあるよ、アダプタはないけど。20%切ってるならモバイルバッテリー使って。"],
+  [3, "It's a little too noisy in here, right?", "ここ、ちょっとうるさすぎるよね？",
+    "Agreed, I can barely hear you. Let's move to that side street or grab takeout.", "ほんとだね、声ほとんど聞こえない。横の通りに移るかテイクアウトしよう。"],
+  [3, "Should we change our plans for tomorrow?", "明日の予定、変えた方がいいかな？",
+    "Let's check the weather in the morning before canceling. If it clears up, we can still do the short loop.", "キャンセルする前に朝の天気を見よう。晴れるなら短いコースだけでも行けるよ。"],
+  [4, "I think I locked myself out of the room.", "部屋に閉め出しを食らったみたい。",
+    "Call the building manager first to see if they have a spare. Don't force the latch unless you want a huge repair bill.", "まず管理会社に連絡してスペアがあるか聞いて。修理代が跳ね上がるから無理やりこじ開けないでね。"],
+  [4, "My package might have been stolen from the porch.", "玄関前から荷物が盗まれたかもしれない。",
+    "Check with your neighbors in case it was misdelivered, then report it in the app. Most carriers will investigate if you file within 48 hours.", "誤配の可能性もあるから隣人に確認して、そのあとアプリで報告して。48時間以内なら調査してくれる配送会社が多いよ。"],
+  [4, "I'm feeling really wiped out today.", "今日は本当にヘトヘトだよ。",
+    "Cancel your evening plans and sleep early. Everything else can wait until tomorrow morning.", "夜の予定はキャンセルして早く寝なよ。それ以外は明日の朝まで待てる。"],
+  [5, "I think my phone screen just cracked.", "スマホの画面が割れちゃったみたい。",
+    "Back up your photos right now before the touch stops working. Check if your carrier plan covers express replacement.", "タッチが効かなくなる前に今すぐ写真をバックアップして。契約プランに即日交換が含まれるか確認しよう。"],
+  [5, "The argument got a bit messy earlier.", "さっきの言い合い、ちょっとこじれたね。",
+    "Step away for a few hours and cool down. Nothing productive happens when both people are defensive.", "数時間離れて頭を冷やそう。お互い守りに入っているときは建設的な話にならないよ。"],
+  [5, "My lease renewal fee jumped way up.", "更新料がかなり跳ね上がったんだよね。",
+    "Ask for the breakdown in writing and check comparable listings nearby. Sometimes they'll negotiate if you've been a quiet tenant.", "内訳を書面でもらって近隣の相場を調べてみて。静かに住んでる実績があれば交渉に応じてくれることもあるよ。"],
+  [1, "Do you have a tissue I can borrow?", "ティッシュ1枚もらえる？",
+    "Sure, there's a travel pack in the side pocket. Take a couple if you need them.", "うん、サイドポケットにポケティが入ってるよ。必要なら何枚か取って。"],
+  [1, "Are you heading out right now?", "今すぐ出かけるところ？",
+    "Yeah, just grabbing groceries before it gets dark. Want me to pick up anything for you?", "うん、暗くなる前に食料品買ってくる。何か買ってきてほしいものある？"],
+  [2, "I think I need a shorter commute.", "もう少し通勤を短くしたいな。",
+    "Moving closer to a direct line saves way more time than people expect. Even ten minutes less adds up every week.", "直通線の近くに移ると想像以上に時間が浮くよ。10分減るだけでも毎週積み重なるし。"],
+  [2, "Is that movie worth watching?", "その映画、観る価値ある？",
+    "The pacing is slow in the first half, so don't watch it when you're sleepy. The ending makes up for it though.", "前半はテンポがゆっくりだから眠いときは避けた方がいいよ。でもラストで挽回する。"],
+  [2, "Do you want to split a cab home?", "タクシーで帰るの割り勘しない？",
+    "Sounds good, as long as we drop you off first. It's barely more than the late train fare.", "いいね、そっちを先に降ろすなら。終電代とそこまで変わらないし。"],
+  [3, "I think I'm catching a cold.", "風邪ひきそうな気がする。",
+    "Skip the gym tonight and get warm soup on the way home. Tomorrow's workout can wait.", "今夜のジムは休んで、帰りに温かいスープ買いなよ。明日のトレは待てる。"],
+  [3, "Can you watch my bike for a minute?", "ちょっと自転車見ててくれる？",
+    "Sure, I'm standing right here. Just don't take forever because my train is in ten.", "いいよ、すぐここにいるから。電車があと10分だから長引かないでね。"],
+  [3, "I'm not really in the mood to cook.", "あんまり自炊する気分じゃないな。",
+    "Grab a bento on the way back and call it a night. You don't have to earn every meal.", "帰りに弁当買って今日は終わりにしよう。毎食がんばる必要ないって。"],
+  [3, "Do you know if the post office is still open?", "郵便局、まだ開いてるか知ってる？",
+    "The counter closes at five, though the parcel locker stays open. Check the lobby sign before you walk over.", "窓口は17時に閉まるけど、荷物ロッカーは開いてるよ。行く前にロビーの表示見てみて。"],
+  [4, "I think I overbooked my weekend.", "週末の予定を入れすぎたみたい。",
+    "Drop whichever commitment doesn't have a penalty first. Keep one block completely blank so you can breathe.", "ペナルティがない予定から先に外そう。息抜きできるように1枠は完全に空けておきなよ。"],
+  [4, "The neighbors are drilling again.", "隣人がまたドリルで穴あけしてる。",
+    "Check the building notice board for renovation dates first. If it's outside quiet hours, ask management to remind them.", "まず掲示板でリフォーム日程を確認して。静穏時間外なら管理会社から注意してもらおう。"],
+  [4, "I lost my spare key somewhere.", "合鍵をどこかになくした。",
+    "Check your jacket pockets and gym bag before calling a locksmith. Most of the time it turns up in a pouch.", "鍵屋を呼ぶ前にジャケットのポケットとジムバッグを探してみて。たいていポーチから出てくるよ。"],
+  [4, "My headphones died halfway through.", "途中でヘッドホンの電池切れた。",
+    "Switch to wired earbuds if you have them, or just read a book. Silence is honestly fine for one leg.", "有線イヤホンがあるならそれに変えるか、本読めば？1区間くらい無音でも全然いいよ。"],
+  [5, "I think my subscription auto-renewed.", "サブスクが自動更新されちゃったみたい。",
+    "Cancel it right now so it doesn't bill again next cycle. Check the app store billing page for refund rules.", "次の周期でまた請求されないよう今すぐ解約して。返金ルールはストアの請求ページで確認しよう。"],
+  [5, "The water heater stopped working.", "給湯器が動かなくなった。",
+    "Check the breaker panel and the error code on the remote first. If it's still cold, call the landlord before taking a shower.", "まずブレーカー盤とリモコンのエラーコードを確認して。まだ水ならシャワーの前に大家さんに連絡しよう。"],
+  [5, "I got scammed by a fake tracking link.", "偽の追跡リンクに引っかかったかも。",
+    "Freeze your card in the app immediately and change your password. Don't reply to any follow-up texts asking for codes.", "すぐアプリでカードを凍結してパスワードを変えて。認証コードを求めてくる追撃SMSには返信しないで。"],
+  [5, "My friend canceled at the last minute.", "友達が直前でキャンセルしてきた。",
+    "Take the solo reservation for yourself if they'll let you. Otherwise, treat it as a quiet night at home.", "いけるなら一人予約に切り替えてしまおう。ダメなら家で静かに過ごす夜にしちゃえばいい。"],
+  [5, "I think I'm burning out on this hobby.", "この趣味、ちょっと燃え尽きてきたかも。",
+    "Put the gear away for two weeks without guilt. If you still miss it after that, come back on your own terms.", "罪悪感なしで2週間道具をしまっておこう。それでも恋しくなったら自分のペースで戻ればいいよ。"],
+  [2, "Is there a quiet cafe nearby?", "近くに静かなカフェある？",
+    "There's a small roastery down the alley with counter seats. It's usually calm on weekday afternoons.", "路地を下がったところにカウンター席の焙煎所があるよ。平日の午後はたいてい落ち着いてる。"],
+  [3, "Do you think it'll clear up by noon?", "お昼までには晴れると思う？",
+    "Radar shows the band moving east, so probably yes. Still, bring a foldable umbrella just in case.", "レーダーだと雨雲が東に抜けてるからたぶん大丈夫。念のため折りたたみ傘は持っていこう。"],
+  [3, "Can I borrow your umbrella for today?", "今日だけ傘借りてもいい？",
+    "Sure, just don't leave it on the train like last time. It's the black one by the door.", "いいよ、前回みたいに電車に忘れないでね。ドア横の黒いやつ。"],
+  [4, "I think my delivery got sent back.", "荷物が返送されちゃったみたい。",
+    "Verify your apartment number in the order history first. Sometimes couriers mark it undeliverable if the buzzer fails.", "まず注文履歴で部屋番号を確認して。インターホンが鳴らないと配達不能扱いになることがあるよ。"],
+  [4, "The Wi-Fi keeps dropping every ten minutes.", "Wi-Fiが10分おきに切れる。",
+    "Restart the router and check if a device is running a huge backup. If it persists, run a line test with your provider.", "ルーターを再起動して、どこかの端末が巨大バックアップしてないか見て。続くなら回線事業者に疎通確認してもらおう。"],
+  [5, "I can't get into my bank account.", "銀行口座にログインできない。",
+    "Stop guessing passwords so you don't trigger a lockout. Call the support desk with your branch details ready.", "ロックされないようパスワードを当てずっぽうで打つのをやめて。支店の情報を手元に用意してサポートに電話しよう。"]
+];
+
+const RAW_SETS = [
+  ...TRAVEL_SETS.map(([lv, userEn, userJa, replyEn, replyJa], i) => ({ id: `tr${String(i+1).padStart(2,"0")}`, cat: "travel", lv, userEn, userJa, replyEn, replyJa })),
+  ...WORK_SETS.map(([lv, userEn, userJa, replyEn, replyJa], i) => ({ id: `wk${String(i+1).padStart(2,"0")}`, cat: "work", lv, userEn, userJa, replyEn, replyJa })),
+  ...DAILY_SETS.map(([lv, userEn, userJa, replyEn, replyJa], i) => ({ id: `dy${String(i+1).padStart(2,"0")}`, cat: "daily", lv, userEn, userJa, replyEn, replyJa }))
+];
+
+const SETS = (() => {
+  const seenId = new Set();
+  const seenReply = new Set();
+  return RAW_SETS.filter(x => {
+    if (seenId.has(x.id) || seenReply.has(x.replyEn)) return false;
+    seenId.add(x.id);
+    seenReply.add(x.replyEn);
+    return true;
+  });
+})();
+
+let data = loadData();
+let selectedCat = "all";
+let selectedLv = "all";
+let voiceProfile = localStorage.getItem("srs_voice_profile") || "auto";
+let availableVoices = [];
+let queue = [];
+let current = null;
+
+function refreshVoices() {
+  const all = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  const en = all.filter(v => /^en/i.test(v.lang));
+  availableVoices = en.length ? en : all;
+  const info = document.getElementById("voiceInfo");
+  if (info) {
+    info.textContent = availableVoices.length
+      ? `検出された音声数: ${availableVoices.length}（端末にない声はピッチ等で自動調整）`
+      : "音声リストを待機中（再生すると有効化されます）";
+  }
+}
+
+function pickVoice(profile) {
+  if (!availableVoices.length) return { voice: null, pitch: 1.0 };
+  const femaleHints = /samantha|victoria|karen|moira|zira|aria|jenny|female|google us english/i;
+  const maleHints = /daniel|alex|arthur|fred|guy|ryan|male|google uk english male/i;
+  const ukHints = /gb|uk|daniel|arthur|oliver|serena/i;
+
+  const female = availableVoices.find(v => femaleHints.test(v.name)) || availableVoices[0];
+  const male = availableVoices.find(v => maleHints.test(v.name) && v !== female) || availableVoices[1] || availableVoices[0];
+  const alt = availableVoices.find(v => ukHints.test(v.name) && v !== female && v !== male) || availableVoices[2] || male;
+
+  if (profile === "v1") return { voice: female, pitch: female === male ? 1.12 : 1.0 };
+  if (profile === "v2") return { voice: male, pitch: male === female ? 0.84 : 1.0 };
+  if (profile === "v3") return { voice: alt, pitch: 1.02 };
+  return { voice: null, pitch: 1.0 };
+}
+
+function speak(text, rate = 1.0) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = rate;
+  const { voice, pitch } = pickVoice(voiceProfile);
+  if (voice) {
+    u.voice = voice;
+    u.lang = voice.lang || "en-US";
+  }
+  u.pitch = pitch;
+  window.speechSynthesis.speak(u);
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && p.progress) return p; }
+  } catch (e) {}
+  return { progress: {}, streak: 0, lastStudyDate: "" };
+}
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function getProg(id) { return data.progress[id] || { reps: 0, interval: 0, due: 0 }; }
+function calcNext(q) {
+  const now = Date.now();
+  if (q === 0) return { reps: 0, interval: 0, due: now };
+  if (q === 1) return { reps: 1, interval: 1, due: now + 86400000 };
+  return { reps: 2, interval: 3, due: now + 3 * 86400000 };
+}
+function recordStudyDay() {
+  const t = todayStr();
+  if (data.lastStudyDate === t) return;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yStr = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`;
+  data.streak = (data.lastStudyDate === yStr) ? data.streak + 1 : 1;
+  data.lastStudyDate = t;
+}
+function matchLv(lv) {
+  if (selectedLv === "easy") return lv <= 2;
+  if (selectedLv === "mid") return lv === 3;
+  if (selectedLv === "hard") return lv >= 4;
+  return true;
+}
+function filteredSets() {
+  return SETS.filter(s => (selectedCat === "all" || s.cat === selectedCat) && matchLv(s.lv));
+}
+function getDueSets() {
+  const now = Date.now();
+  return filteredSets().filter(s => getProg(s.id).due <= now);
+}
+function updateUI() {
+  const dueAll = SETS.filter(s => getProg(s.id).due <= Date.now()).length;
+  document.getElementById("dueBadge").textContent = `復習待ち: ${dueAll}`;
+  document.getElementById("streakBadge").textContent = `連続: ${data.streak}日`;
+  const pool = filteredSets();
+  const duePool = getDueSets();
+  document.getElementById("homeSummary").textContent = `対象: ${pool.length} セット（重複なし）／ 今やる分: ${duePool.length} セット`;
+}
+function showView(id) {
+  ["homeView", "studyView", "doneView"].forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id));
+}
+function startSession(extra = false) {
+  refreshVoices();
+  const pool = extra ? filteredSets() : getDueSets();
+  if (!pool.length) {
+    showView("doneView");
+    document.getElementById("doneMsg").textContent = "この条件で今すぐ復習すべきセットはありません。";
+    return;
+  }
+  queue = [...pool].sort(() => Math.random() - 0.5);
+  showView("studyView");
+  nextCard();
+}
+function nextCard() {
+  if (!queue.length) {
+    saveData(); updateUI(); showView("doneView");
+    document.getElementById("doneMsg").textContent = `おつかれさま！連続 ${data.streak} 日目です。`;
+    return;
+  }
+  current = queue.shift();
+  const hideReply = document.getElementById("hideReplyChk").checked;
+  document.getElementById("sessionInfo").textContent = `残り ${queue.length + 1} セット`;
+  document.getElementById("cardCat").textContent = CAT_LABEL[current.cat];
+  document.getElementById("cardLv").textContent = `Lv.${current.lv}`;
+  document.getElementById("userEn").textContent = current.userEn;
+  document.getElementById("userJa").textContent = current.userJa;
+  document.getElementById("replyEn").textContent = current.replyEn;
+  document.getElementById("replyJa").textContent = current.replyJa;
+  document.getElementById("replyEn").classList.toggle("blur", hideReply);
+  document.getElementById("replyJa").classList.add("hidden");
+  document.getElementById("revealBtn").classList.remove("hidden");
+  document.getElementById("srsButtons").classList.add("hidden");
+  speak(current.userEn, 1.0);
+}
+
+const voiceSel = document.getElementById("voiceSelect");
+voiceSel.value = voiceProfile;
+voiceSel.onchange = () => {
+  voiceProfile = voiceSel.value;
+  localStorage.setItem("srs_voice_profile", voiceProfile);
+  if (current) speak(current.replyEn, 1.0);
+};
+
+document.querySelectorAll("#catRow button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#catRow button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); selectedCat = b.dataset.cat; updateUI();
+  };
+});
+document.querySelectorAll("#lvRow button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#lvRow button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); selectedLv = b.dataset.lv; updateUI();
+  };
+});
+
+document.getElementById("startBtn").onclick = () => startSession(false);
+document.getElementById("extraBtn").onclick = () => startSession(true);
+document.getElementById("backHomeBtn").onclick = () => { window.speechSynthesis.cancel(); updateUI(); showView("homeView"); };
+document.getElementById("doneHomeBtn").onclick = () => { updateUI(); showView("homeView"); };
+
+document.getElementById("playUserBtn").onclick = () => current && speak(current.userEn, 1.0);
+document.getElementById("playReplyFastBtn").onclick = () => current && speak(current.replyEn, 1.25);
+document.getElementById("playReplyNormBtn").onclick = () => current && speak(current.replyEn, 1.0);
+document.getElementById("playReplySlowBtn").onclick = () => current && speak(current.replyEn, 0.75);
+document.getElementById("replyEn").onclick = () => document.getElementById("replyEn").classList.remove("blur");
+
+document.getElementById("revealBtn").onclick = () => {
+  document.getElementById("replyEn").classList.remove("blur");
+  document.getElementById("replyJa").classList.remove("hidden");
+  document.getElementById("revealBtn").classList.add("hidden");
+  document.getElementById("srsButtons").classList.remove("hidden");
+};
+
+document.querySelectorAll(".srs-btn").forEach(b => {
+  b.onclick = () => {
+    const q = parseInt(b.dataset.q, 10);
+    recordStudyDay();
+    data.progress[current.id] = calcNext(q);
+    if (q === 0) queue.push(current);
+    saveData(); updateUI(); nextCard();
+  };
+});
+
+const dlg = document.getElementById("saveDialog");
+document.getElementById("openSaveBtn").onclick = () => {
+  document.getElementById("saveCodeBox").value = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  dlg.showModal();
+};
+document.getElementById("closeSaveBtn").onclick = () => dlg.close();
+document.getElementById("copySaveBtn").onclick = async () => {
+  const v = document.getElementById("saveCodeBox").value;
+  try { await navigator.clipboard.writeText(v); alert("コピーしました！"); }
+  catch (e) { document.getElementById("saveCodeBox").select(); document.execCommand("copy"); alert("コピーしました！"); }
+};
+document.getElementById("loadSaveBtn").onclick = () => {
+  try {
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(document.getElementById("saveCodeBox").value.trim()))));
+    if (parsed && parsed.progress) { data = parsed; saveData(); updateUI(); alert("読み込みました！"); dlg.close(); }
+  } catch (e) { alert("読み込みに失敗しました。"); }
+};
+
+if (window.speechSynthesis) {
+  refreshVoices();
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+updateUI();
+</script>
+</body>
+</html>
