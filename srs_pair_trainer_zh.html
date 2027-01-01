@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>往復リスニング 忘却曲線 中国語</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #273549;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dim: #0c4a6e;
+    --ok: #22c55e;
+    --ok-dim: rgba(34, 197, 94, 0.16);
+    --bad: #ef4444;
+    --bad-dim: rgba(239, 68, 68, 0.16);
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Yu Gothic UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 64px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
+  }
+  h1 { font-size: 18px; margin: 0; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .badge {
+    background: var(--card); border: 1px solid var(--border); border-radius: 99px;
+    padding: 3px 10px; font-size: 12.5px; font-weight: 600;
+  }
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; margin-bottom: 14px;
+  }
+  .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select {
+    background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; font-size: 14px; cursor: pointer;
+  }
+  button:hover { background: var(--card-hover); }
+  button.primary { background: var(--accent-dim); border-color: var(--accent); color: #e0f2fe; font-weight: 600; }
+  button.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  .small-btn { padding: 6px 10px; font-size: 12.5px; }
+
+  .meta-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tag {
+    font-size: 12px; padding: 2px 10px; border-radius: 99px;
+    background: rgba(56, 189, 248, 0.15); color: var(--accent);
+  }
+  .lv-tag {
+    font-size: 12px; padding: 2px 10px; border-radius: 99px;
+    background: rgba(245, 158, 11, 0.16); color: #fde68a;
+  }
+  .box {
+    background: #0f172a; border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; margin-top: 10px; text-align: left;
+  }
+  .box-title { font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .zh-text { font-size: 19px; font-weight: 600; }
+  .pinyin-text { font-size: 13px; color: #7dd3fc; margin-top: 4px; }
+  .ja-text { font-size: 14px; color: #cbd5e1; margin-top: 6px; }
+  .blur { filter: blur(9px); user-select: none; cursor: pointer; }
+
+  .audio-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+  .srs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .srs-btn { padding: 12px 8px; font-size: 14px; font-weight: 600; }
+  .srs-btn small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .srs-again { border-color: var(--bad); background: var(--bad-dim); color: #fecaca; }
+  .srs-good { border-color: var(--ok); background: var(--ok-dim); color: #bbf7d0; }
+  .srs-easy { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); color: #bae6fd; }
+
+  .top-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--muted); gap: 8px; flex-wrap: wrap; }
+  .hidden { display: none !important; }
+  dialog {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 12px; width: min(560px, 92vw); padding: 18px;
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+  textarea {
+    width: 100%; height: 110px; background: #0f172a; color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-family: Consolas, monospace; font-size: 12px;
+  }
+  @media (max-width: 540px) {
+    .srs-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>往復リスニング 忘却曲線（中国語）</h1>
+    <div class="stats">
+      <span class="badge" id="dueBadge">復習待ち: 0</span>
+      <span class="badge" id="streakBadge">連続: 0日</span>
+      <select id="voiceSelect" class="small-btn" title="音声ボイス切替">
+        <option value="auto">声: 自動</option>
+        <option value="v1">声1: 女性系</option>
+        <option value="v2">声2: 男性系</option>
+        <option value="v3">声3: 別候補</option>
+      </select>
+      <button class="small-btn" id="openSaveBtn">引継ぎ</button>
+    </div>
+  </header>
+
+  <section id="homeView" class="panel">
+    <span class="label">カテゴリーを選ぶ</span>
+    <div class="row" id="catRow" style="margin-bottom: 14px;">
+      <button class="active" data-cat="all">すべて</button>
+      <button data-cat="dining">飲食店</button>
+      <button data-cat="travel">旅行・移動</button>
+      <button data-cat="work">仕事</button>
+      <button data-cat="daily">日常表現</button>
+    </div>
+
+    <span class="label">難易度フィルター</span>
+    <div class="row" id="lvRow" style="margin-bottom: 16px;">
+      <button class="active" data-lv="all">全レベル</button>
+      <button data-lv="easy">Lv.1-2（基本）</button>
+      <button data-lv="mid">Lv.3（条件・変更）</button>
+      <button data-lv="hard">Lv.4-5（トラブル・難）</button>
+    </div>
+
+    <div class="row" style="justify-content: space-between; align-items: center;">
+      <label class="label" style="margin: 0; display: flex; align-items: center; gap: 6px;">
+        <input type="checkbox" id="hideReplyChk" checked> 相手の返答は最初はぼかす（リスニング優先）
+      </label>
+      <button class="primary" id="startBtn" style="padding: 12px 26px; font-size: 15px;">▶ スタート（シャッフル）</button>
+    </div>
+    <p class="ja-text" id="homeSummary" style="margin-top: 12px;"></p>
+    <p class="ja-text" id="voiceInfo" style="margin-top: 4px; font-size: 12px; color: var(--muted);"></p>
+  </section>
+
+  <section id="studyView" class="panel hidden">
+    <div class="top-actions">
+      <button class="small-btn" id="backHomeBtn">← 設定へ</button>
+      <span id="sessionInfo">残り 0 セット</span>
+    </div>
+
+    <div class="meta-row">
+      <span class="tag" id="cardCat"></span>
+      <span class="lv-tag" id="cardLv"></span>
+    </div>
+
+    <div class="box">
+      <div class="box-title">1. あなたが言う（自然でシンプル）</div>
+      <div class="zh-text" id="userZh"></div>
+      <div class="pinyin-text" id="userPy"></div>
+      <div class="ja-text" id="userJa"></div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">2. 相手の返答（聞き取り対象・タップで表示）</div>
+      <div class="zh-text blur" id="replyZh"></div>
+      <div class="pinyin-text hidden" id="replyPy"></div>
+      <div class="ja-text hidden" id="replyJa"></div>
+    </div>
+
+    <div class="audio-bar">
+      <button id="playUserBtn">🗣 自分の文</button>
+      <button class="primary" id="playReplyFastBtn">⚡ 相手の返答（早口 1.25x）</button>
+      <button id="playReplyNormBtn">🔊 相手の返答（1.0x）</button>
+      <button id="playReplySlowBtn">🐢 相手の返答（0.75x）</button>
+    </div>
+
+    <button class="primary" id="revealBtn" style="margin-top: 14px; width: 100%; padding: 12px;">返答のテキスト・ピンイン・和訳を見る</button>
+
+    <div class="srs-grid hidden" id="srsButtons">
+      <button class="srs-btn srs-again" data-q="0">忘れた<small>すぐ再出題</small></button>
+      <button class="srs-btn srs-good" data-q="1">わかった<small>1日後</small></button>
+      <button class="srs-btn srs-easy" data-q="2">余裕<small>3日後</small></button>
+    </div>
+  </section>
+
+  <section id="doneView" class="panel hidden" style="text-align: center; padding: 34px 20px;">
+    <h2 style="margin: 0 0 8px;">今日の分は完了！</h2>
+    <p class="ja-text" id="doneMsg"></p>
+    <div class="audio-bar" style="margin-top: 18px;">
+      <button class="primary" id="extraBtn">先取りで続ける</button>
+      <button id="doneHomeBtn">設定に戻る</button>
+    </div>
+  </section>
+</div>
+
+<dialog id="saveDialog">
+  <h3 style="margin: 0 0 8px;">セーブコード（PC ⇄ iPad 引継ぎ）</h3>
+  <textarea id="saveCodeBox"></textarea>
+  <div class="row" style="justify-content: flex-end; margin-top: 10px;">
+    <button id="copySaveBtn">コピー</button>
+    <button class="primary" id="loadSaveBtn">読込</button>
+    <button id="closeSaveBtn">閉じる</button>
+  </div>
+</dialog>
+
+<script>
+const STORAGE_KEY = "srs_pair_trainer_zh_v1";
+const CAT_LABEL = { dining: "飲食店", travel: "旅行・移動", work: "仕事", daily: "日常表現" };
+
+const RAW_SETS = [
+  // 飲食店（ミニプログラム・注文・辛さ・会計・トラブル）
+  { id: "dn01", cat: "dining", lv: 1,
+    userZh: "请问，可以扫桌上的小程序点餐吗？", userPy: "Qǐngwèn, kěyǐ sǎo zhuō shàng de xiǎochéngxù diǎncān ma?", userJa: "すみません、テーブルのミニプログラムをスキャンして注文できますか？",
+    replyZh: "可以的，打开微信扫一下就行。如果选不了辣度，备注里写微辣或者免辣就可以了。", replyPy: "Kěyǐ de, dǎkāi Wēixìn sǎo yíxià jiù xíng. Rúguǒ xuǎn bùliǎo làdù, bèizhù lǐ xiě wēilà huòzhě miǎnlà jiù kěyǐ le.", replyJa: "大丈夫ですよ、WeChatを開いてスキャンすればOKです。辛さが選べなければ備考に微辣か免辣と書いてください。" },
+  { id: "dn02", cat: "dining", lv: 2,
+    userZh: "不好意思，这个菜可以不要香菜吗？", userPy: "Bù hǎoyìsi, zhège cài kěyǐ bú yào xiāngcài ma?", userJa: "すみません、この料理はパクチー抜きにできますか？",
+    replyZh: "没问题，我马上跟后厨说一声。汤底已经放进去了的话，我们帮你单独盛出来。", replyPy: "Méi wèntí, wǒ mǎshàng gēn hòuchú shuō yìshēng. Tāngdǐ yǐjīng fàng jìnqù le de huà, wǒmen bāng nǐ dāndú shèng chūlái.", replyJa: "問題ないですよ、すぐ厨房に伝えます。スープにすでに入っている場合は別皿でお出しします。" },
+  { id: "dn03", cat: "dining", lv: 2,
+    userZh: "请问，一个人可以坐这边吗？", userPy: "Qǐngwèn, yí gè rén kěyǐ zuò zhèbiān ma?", userJa: "すみません、一人でもこちらに座れますか？",
+    replyZh: "这边是四人桌，饭点可能需要拼桌。你要是想安静一点，里面靠墙还有吧台位。", replyPy: "こちらは4人席なので、混み合う時間は相席になるかもしれません。静かめがよければ奥の壁沿いにカウンター席があります。" },
+  { id: "dn04", cat: "dining", lv: 3,
+    userZh: "我觉得小程序里显示已经下单了，但还没上菜。", userPy: "Wǒ juéde xiǎochéngxù lǐ xiǎnshì yǐjīng xiàdān le, dàn hái méi shàngcài.", userJa: "ミニプログラムでは注文済みになっているのですが、まだ料理が来ません。",
+    replyZh: "我帮你查一下订单号，刚才系统可能卡了一下。那道菜正在装盘，大概再等五分钟就到。", replyPy: "注文番号を確認しますね、さっきシステムが少し固まったみたいです。今盛り付け中なので、あと5分ほどで届きます。" },
+  { id: "dn05", cat: "dining", lv: 3,
+    userZh: "请问，可以开发票或者分单结账吗？", userPy: "Qǐngwèn, kěyǐ kāi fāpiào huòzhě fēndān jiézhàng ma?", userJa: "すみません、領収書（発票）の発行や割り勘会計はできますか？",
+    replyZh: "电子发票直接在小程序里填抬头就能申请。不过我们这边不支持分单，只能统一付完再自己算。", replyPy: "電子発票はミニプログラムで宛名を入れれば申請できます。ただ当店は割り勘精算には非対応なので、まとめて払ってから各自で調整してください。" },
+  { id: "dn06", cat: "dining", lv: 4,
+    userZh: "我好像点错菜了，刚提交还没做可以改吗？", userPy: "Wǒ hǎoxiàng diǎn cuò cài le, gāng tíjiāo hái méi zuò kěyǐ gǎi ma?", userJa: "注文を間違えたみたいです。送信したばかりで作っていなければ変更できますか？",
+    replyZh: "还没下锅的话可以帮你退掉，但你要先在小程序里点取消申请。我这边核对后马上放行。", replyPy: "鍋に入れる前ならキャンセルできますが、先にミニプログラムで取消申請を押してください。こちらで確認してすぐ通します。" },
+  { id: "dn07", cat: "dining", lv: 4,
+    userZh: "这个汤太咸了，而且碗边有缺口。", userPy: "Zhège tāng tài xián le, érqiě wǎn biān yǒu quēkǒu.", userJa: "このスープが少し塩辛すぎて、器にも欠けがあります。",
+    replyZh: "非常抱歉，我马上给你换一套新的。那份汤我们直接免单，不收你的钱。", replyPy: "大変申し訳ありません、すぐ新しいものと交換します。スープ代はこちらで無料にしますのでいただきません。" },
+  { id: "dn08", cat: "dining", lv: 5,
+    userZh: "我手机没电了，扫不了小程序也付不了款。", userPy: "Wǒ shǒujī méi diàn le, sǎo bùliǎo xiǎochéngxù yě fù bùliǎo kuǎn.", userJa: "スマホの電池が切れて、ミニプログラムも読めないし決済もできません。",
+    replyZh: "没关系，前台有共享充电宝，你也可以去收银台刷卡。实在不行先记个账，充好电再补付。", replyPy: "大丈夫ですよ、フロントに共有モバイルバッテリーがありますし、レジでカード決済もできます。どうしても無理なら一旦控えて充電後に払ってください。" },
+
+  // 旅行・移動
+  { id: "tr01", cat: "travel", lv: 1,
+    userZh: "请问，去解放碑坐哪条线比较近？", userPy: "Qǐngwèn, qù Jiěfàngbēi zuò nǎ tiáo xiàn bǐjiào jìn?", userJa: "すみません、解放碑へ行くにはどの路線が近いですか？",
+    replyZh: "坐二号线到较场口站下车，从三号口出来走五分钟就到了。注意别坐成往鱼洞方向的反方向。", replyPy: "2号線で較場口駅まで行って3番出口から5分です。魚洞行きの逆方向に乗らないよう気をつけてください。" },
+  { id: "tr02", cat: "travel", lv: 2,
+    userZh: "我想买索道票，是单程还是往返？", userPy: "Wǒ xiǎng mǎi suǒdàopiào, shì dānchéng háishi wǎngfǎn?", userJa: "ロープウェイのチケットを買いたいのですが、片道ですか往復ですか？",
+    replyZh: "建议你先买单程，因为旺季排队时间长，回来走下山步道也挺顺。记得在小程序里预约时段。", replyPy: "繁忙期は待ち時間が長いので、まずは片道がおすすめです。帰りも下り歩道で順調に行けます。ミニプログラムで時間帯を予約してください。" },
+  { id: "tr03", cat: "travel", lv: 3,
+    userZh: "外国护照可以用自助闸机吗？还是走人工通道？", userPy: "Wàiguó hùzhào kěyǐ yòng zìzhù zhájī ma? Háishi zǒu réngōng tōngdào?", userJa: "外国パスポートは自動改札を通れますか？それとも有人レーンですか？",
+    replyZh: "自助闸机刷不了护照，你直接往最右边走，去人工通道核对。提前把电子行程单打开会快很多。", replyPy: "自動改札ではパスポートが通らないので、一番右の有人レーンで確認してください。事前に電子旅程表を開いておくと早いです。" },
+  { id: "tr04", cat: "travel", lv: 4,
+    userZh: "我打车定位偏了，司机在马路对面等我。", userPy: "Wǒ dǎchē dìngwèi piān le, sījī zài mǎlù duìmiàn děng wǒ.", userJa: "配車のピンがズレていて、運転手が道路の向かい側で待っています。",
+    replyZh: "这边是单行道，掉头要绕一大圈。你顺着斑马线过到对面，或者在小程序里改一下上车点。", replyPy: "ここは一方通行でUターンにかなり回ります。横断歩道で向かい側に渡るか、ミニプログラムで乗車地点を変更してください。" },
+  { id: "tr05", cat: "travel", lv: 5,
+    userZh: "行李箱没赶上这班车，现在怎么办？", userPy: "Xínglǐxiāng méi gǎnshàng zhè bān chē, xiànzài zěnme bàn?", userJa: "スーツケースがこの便に間に合いませんでした。どうすればいいですか？",
+    replyZh: "先拍下车牌号和调度电话，联系车站的行李寄存处。下一班车大概四十分钟后到，我们帮你登记。", replyPy: "まずナンバーと配車連絡先を控えて、駅の荷物窓口に連絡してください。次の便は40分後頃なので登録しておきます。" },
+
+  // 仕事
+  { id: "wk01", cat: "work", lv: 1,
+    userZh: "方便把最新的表格再发我一份吗？", userPy: "Fāngbiàn bǎ zuìxīn de biǎogé zài fā wǒ yí fèn ma?", userJa: "最新版の表をもう一度送ってもらえますか？",
+    replyZh: "没问题，我把公式锁好再发给你。刚才那版第三页的汇率日期还没更新。", replyPy: "大丈夫です、数式をロックしてから送ります。さっきの版は3ページ目の為替日付が未更新でした。" },
+  { id: "wk02", cat: "work", lv: 3,
+    userZh: "我觉得这个截止时间可能有点紧。", userPy: "Wǒ juéde zhège jiézhǐ shíjiān kěnéng yǒudiǎn jǐn.", userJa: "この締め切りは少し厳しいかもしれません。",
+    replyZh: "如果先交核心数据，附件可以推迟到明天中午。你下午先发个初稿，方便我提前对一遍。", replyPy: "コア数値だけ先に出すなら、別紙は明日正午まで延ばせます。午後にドラフトを送ってもらえれば先に確認できます。" },
+  { id: "wk03", cat: "work", lv: 4,
+    userZh: "刚才语音断了，你最后那句没听清。", userPy: "Gāngcái yǔyīn duàn le, nǐ zuìhòu nà jù méi tīngqīng.", userJa: "さっき音声が途切れて、最後の文が聞き取れませんでした。",
+    replyZh: "我重说一遍，风控那边要求补充披露前提。你把会议纪要发到群里，我顺便补上措辞。", replyPy: "言い直しますね、リスク管理側から前提の補足開示を求められています。議事録をグループに流してくれれば文言を足します。" },
+  { id: "wk04", cat: "work", lv: 5,
+    userZh: "对方临时改了条款，今天恐怕签不了。", userPy: "Duìfāng línshí gǎi le tiáokuǎn, jīntiān kǒngpà qiān bùliǎo.", userJa: "相手方が直前に条項を変えたので、今日は署名できなさそうです。",
+    replyZh: "先别盖章，把修订版标红发给法务看。你同步给管理层发个简短说明，把签约时间改成下周。", replyPy: "押印は止めて、赤字修正版を法務に回してください。並行して経営陣に短い説明を出し、署名を来週にずらしましょう。" },
+
+  // 日常表現
+  { id: "dy01", cat: "daily", lv: 1,
+    userZh: "我大概晚五分钟到，不好意思。", userPy: "Wǒ dàgài wǎn wǔ fēnzhōng dào, bù hǎoyìsi.", userJa: "5分ほど遅れそうです、すみません。",
+    replyZh: "没事，我刚到还在看菜单。你路上慢点，不用特意跑。", replyPy: "大丈夫、さっき着いてメニュー見てるところ。気をつけて来て、走らなくていいよ。" },
+  { id: "dy02", cat: "daily", lv: 2,
+    userZh: "外卖放门口就行，不用敲门。", userPy: "Wàimài fàng ménkǒu jiù xíng, bú yòng qiāomén.", userJa: "デリバリーはドア前に置いてくれればOKです、ノックは不要です。",
+    replyZh: "好的，送到门口我拍张照发你。饮料杯架在袋子侧边，拿的时候注意别洒。", replyPy: "了解です、ドア前に置いたら写真を撮って送ります。ドリンクは袋の横に入っているのでこぼさないよう気をつけてください。" },
+  { id: "dy03", cat: "daily", lv: 3,
+    userZh: "今天有点累，晚上的局我先pass了。", userPy: "Jīntiān yǒudiǎn lèi, wǎnshang de jú wǒ xiān pass le.", userJa: "今日ちょっと疲れてるから、夜の集まりは一旦パスするね。",
+    replyZh: "行，那你早点休息，改天再约。记得把闹钟关了睡个好觉。", replyPy: "了解、早めに休んでまた今度ね。アラーム切ってゆっくり寝て。" },
+  { id: "dy04", cat: "daily", lv: 4,
+    userZh: "我好像把钥匙落在屋里了。", userPy: "Wǒ hǎoxiàng bǎ yàoshi là zài wūlǐ le.", userJa: "部屋に鍵を置き忘れたみたい。",
+    replyZh: "先问一下物业有没有备用卡，别硬撬门锁。实在不行再叫正规开锁师傅，记得核对资质。", replyPy: "まず管理会社にスペアがあるか聞いて、無理やりこじ開けないで。ダメなら正規の鍵屋を呼んで、資格を確認してね。" },
+  { id: "dy05", cat: "daily", lv: 5,
+    userZh: "这个订阅莫名其妙自动续费了。", userPy: "Zhège dìngyuè mòmíngqímiào zìdòng xùfèi le.", userJa: "このサブスク、いつの間にか自動更新されてた。",
+    replyZh: "马上在账号设置里关掉自动续费，再截图标注扣款时间。去客服工单里申请退差价试试。", replyPy: "すぐアカウント設定で自動更新を切って、請求日時のスクショを残しておこう。サポートで返金申請してみるといいよ。" }
+];
+
+const SETS = (() => {
+  const seenId = new Set();
+  const seenReply = new Set();
+  return RAW_SETS.filter(x => {
+    if (seenId.has(x.id) || seenReply.has(x.replyZh)) return false;
+    seenId.add(x.id);
+    seenReply.add(x.replyZh);
+    return true;
+  });
+})();
+
+let data = loadData();
+let selectedCat = "all";
+let selectedLv = "all";
+let voiceProfile = localStorage.getItem("srs_voice_profile_zh") || "auto";
+let availableVoices = [];
+let queue = [];
+let current = null;
+
+function refreshVoices() {
+  const all = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  const zh = all.filter(v => /^(zh|cmn)/i.test(v.lang));
+  availableVoices = zh.length ? zh : all;
+  const info = document.getElementById("voiceInfo");
+  if (info) {
+    info.textContent = zh.length
+      ? `検出された中国語音声数: ${zh.length}（端末にない声はピッチ等で自動調整）`
+      : "中国語音声リストを待機中（端末の読み上げ設定に中国語を追加すると差が出ます）";
+  }
+}
+
+function pickVoice(profile) {
+  if (!availableVoices.length) return { voice: null, pitch: 1.0 };
+  const femaleHints = /tingting|meijia|xiaoxiao|yaoyao|lili|huihui|female/i;
+  const maleHints = /yunxi|kangkang|liang|male/i;
+  const altHints = /tw|hk|sin-ji|mei-jia/i;
+  const female = availableVoices.find(v => femaleHints.test(v.name)) || availableVoices[0];
+  const male = availableVoices.find(v => maleHints.test(v.name) && v !== female) || availableVoices[1] || availableVoices[0];
+  const alt = availableVoices.find(v => altHints.test(v.name) && v !== female && v !== male) || availableVoices[2] || male;
+  if (profile === "v1") return { voice: female, pitch: female === male ? 1.12 : 1.0 };
+  if (profile === "v2") return { voice: male, pitch: male === female ? 0.85 : 1.0 };
+  if (profile === "v3") return { voice: alt, pitch: 1.02 };
+  return { voice: null, pitch: 1.0 };
+}
+
+function speak(text, rate = 1.0) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN";
+  u.rate = rate;
+  const { voice, pitch } = pickVoice(voiceProfile);
+  if (voice) { u.voice = voice; u.lang = voice.lang || "zh-CN"; }
+  u.pitch = pitch;
+  window.speechSynthesis.speak(u);
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && p.progress) return p; }
+  } catch (e) {}
+  return { progress: {}, streak: 0, lastStudyDate: "" };
+}
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function getProg(id) { return data.progress[id] || { reps: 0, interval: 0, due: 0 }; }
+function calcNext(q) {
+  const now = Date.now();
+  if (q === 0) return { reps: 0, interval: 0, due: now };
+  if (q === 1) return { reps: 1, interval: 1, due: now + 86400000 };
+  return { reps: 2, interval: 3, due: now + 3 * 86400000 };
+}
+function recordStudyDay() {
+  const t = todayStr();
+  if (data.lastStudyDate === t) return;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yStr = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`;
+  data.streak = (data.lastStudyDate === yStr) ? data.streak + 1 : 1;
+  data.lastStudyDate = t;
+}
+function matchLv(lv) {
+  if (selectedLv === "easy") return lv <= 2;
+  if (selectedLv === "mid") return lv === 3;
+  if (selectedLv === "hard") return lv >= 4;
+  return true;
+}
+function filteredSets() {
+  return SETS.filter(s => (selectedCat === "all" || s.cat === selectedCat) && matchLv(s.lv));
+}
+function getDueSets() {
+  const now = Date.now();
+  return filteredSets().filter(s => getProg(s.id).due <= now);
+}
+function updateUI() {
+  const dueAll = SETS.filter(s => getProg(s.id).due <= Date.now()).length;
+  document.getElementById("dueBadge").textContent = `復習待ち: ${dueAll}`;
+  document.getElementById("streakBadge").textContent = `連続: ${data.streak}日`;
+  const pool = filteredSets();
+  const duePool = getDueSets();
+  document.getElementById("homeSummary").textContent = `対象: ${pool.length} セット（重複なし）／ 今やる分: ${duePool.length} セット`;
+}
+function showView(id) {
+  ["homeView", "studyView", "doneView"].forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id));
+}
+function startSession(extra = false) {
+  refreshVoices();
+  const pool = extra ? filteredSets() : getDueSets();
+  if (!pool.length) {
+    showView("doneView");
+    document.getElementById("doneMsg").textContent = "この条件で今すぐ復習すべきセットはありません。";
+    return;
+  }
+  queue = [...pool].sort(() => Math.random() - 0.5);
+  showView("studyView");
+  nextCard();
+}
+function nextCard() {
+  if (!queue.length) {
+    saveData(); updateUI(); showView("doneView");
+    document.getElementById("doneMsg").textContent = `おつかれさま！連続 ${data.streak} 日目です。`;
+    return;
+  }
+  current = queue.shift();
+  const hideReply = document.getElementById("hideReplyChk").checked;
+  document.getElementById("sessionInfo").textContent = `残り ${queue.length + 1} セット`;
+  document.getElementById("cardCat").textContent = CAT_LABEL[current.cat];
+  document.getElementById("cardLv").textContent = `Lv.${current.lv}`;
+  document.getElementById("userZh").textContent = current.userZh;
+  document.getElementById("userPy").textContent = current.userPy;
+  document.getElementById("userJa").textContent = current.userJa;
+  document.getElementById("replyZh").textContent = current.replyZh;
+  document.getElementById("replyPy").textContent = current.replyPy;
+  document.getElementById("replyJa").textContent = current.replyJa;
+
+  document.getElementById("replyZh").classList.toggle("blur", hideReply);
+  document.getElementById("replyPy").classList.add("hidden");
+  document.getElementById("replyJa").classList.add("hidden");
+  document.getElementById("revealBtn").classList.remove("hidden");
+  document.getElementById("srsButtons").classList.add("hidden");
+  speak(current.userZh, 1.0);
+}
+
+const voiceSel = document.getElementById("voiceSelect");
+voiceSel.value = voiceProfile;
+voiceSel.onchange = () => {
+  voiceProfile = voiceSel.value;
+  localStorage.setItem("srs_voice_profile_zh", voiceProfile);
+  if (current) speak(current.replyZh, 1.0);
+};
+
+document.querySelectorAll("#catRow button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#catRow button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); selectedCat = b.dataset.cat; updateUI();
+  };
+});
+document.querySelectorAll("#lvRow button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#lvRow button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); selectedLv = b.dataset.lv; updateUI();
+  };
+});
+
+document.getElementById("startBtn").onclick = () => startSession(false);
+document.getElementById("extraBtn").onclick = () => startSession(true);
+document.getElementById("backHomeBtn").onclick = () => { window.speechSynthesis.cancel(); updateUI(); showView("homeView"); };
+document.getElementById("doneHomeBtn").onclick = () => { updateUI(); showView("homeView"); };
+
+document.getElementById("playUserBtn").onclick = () => current && speak(current.userZh, 1.0);
+document.getElementById("playReplyFastBtn").onclick = () => current && speak(current.replyZh, 1.25);
+document.getElementById("playReplyNormBtn").onclick = () => current && speak(current.replyZh, 1.0);
+document.getElementById("playReplySlowBtn").onclick = () => current && speak(current.replyZh, 0.75);
+document.getElementById("replyZh").onclick = () => document.getElementById("replyZh").classList.remove("blur");
+
+document.getElementById("revealBtn").onclick = () => {
+  document.getElementById("replyZh").classList.remove("blur");
+  document.getElementById("replyPy").classList.remove("hidden");
+  document.getElementById("replyJa").classList.remove("hidden");
+  document.getElementById("revealBtn").classList.add("hidden");
+  document.getElementById("srsButtons").classList.remove("hidden");
+};
+
+document.querySelectorAll(".srs-btn").forEach(b => {
+  b.onclick = () => {
+    const q = parseInt(b.dataset.q, 10);
+    recordStudyDay();
+    data.progress[current.id] = calcNext(q);
+    if (q === 0) queue.push(current);
+    saveData(); updateUI(); nextCard();
+  };
+});
+
+const dlg = document.getElementById("saveDialog");
+document.getElementById("openSaveBtn").onclick = () => {
+  document.getElementById("saveCodeBox").value = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  dlg.showModal();
+};
+document.getElementById("closeSaveBtn").onclick = () => dlg.close();
+document.getElementById("copySaveBtn").onclick = async () => {
+  const v = document.getElementById("saveCodeBox").value;
+  try { await navigator.clipboard.writeText(v); alert("コピーしました！"); }
+  catch (e) { document.getElementById("saveCodeBox").select(); document.execCommand("copy"); alert("コピーしました！"); }
+};
+document.getElementById("loadSaveBtn").onclick = () => {
+  try {
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(document.getElementById("saveCodeBox").value.trim()))));
+    if (parsed && parsed.progress) { data = parsed; saveData(); updateUI(); alert("読み込みました！"); dlg.close(); }
+  } catch (e) { alert("読み込みに失敗しました。"); }
+};
+
+if (window.speechSynthesis) {
+  refreshVoices();
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+updateUI();
+</script>
+</body>
+</html>
