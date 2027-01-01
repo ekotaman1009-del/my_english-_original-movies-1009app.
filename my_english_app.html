@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>オリジナル会話リスニング練習</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-active: #273549;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dim: #0c4a6e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --danger-dim: rgba(239, 68, 68, 0.16);
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Yu Gothic UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+  .header-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  select, button, input[type="text"], textarea {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  button { cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  button:hover { background: #334155; }
+  button.primary { background: var(--accent-dim); border-color: var(--accent); color: #e0f2fe; }
+  button.active { background: #1d4ed8; border-color: #60a5fa; }
+  button.danger { border-color: var(--danger); color: #fca5a5; }
+  button.danger:hover { background: var(--danger-dim); }
+  main { max-width: 980px; margin: 0 auto; padding: 16px 16px 84px; }
+  .toolbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .line-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .line-card.playing { border-color: var(--accent); background: var(--card-active); }
+  .line-card.muted-role { border-left: 4px solid var(--warn); }
+  .line-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .speaker {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+    color: var(--accent); background: rgba(56, 189, 248, 0.12);
+    padding: 2px 8px; border-radius: 99px;
+  }
+  .en-text { font-size: 16px; font-weight: 500; margin: 6px 0; }
+  .ja-text { font-size: 13.5px; color: var(--muted); margin: 4px 0 0; }
+  .blurred { filter: blur(6px); user-select: none; cursor: pointer; transition: filter 0.15s; }
+  .blurred:hover { filter: blur(0); }
+  .line-actions { display: flex; gap: 6px; align-items: center; }
+  .star-btn { padding: 3px 8px; font-size: 12px; }
+  .star-btn.starred { background: rgba(245, 158, 11, 0.2); border-color: var(--warn); color: #fde68a; }
+  dialog {
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px;
+    width: min(680px, 92vw); padding: 20px;
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+  textarea { width: 100%; height: 220px; font-family: Consolas, monospace; line-height: 1.5; margin-top: 8px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .footer-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(15, 23, 42, 0.96); border-top: 1px solid var(--border);
+    padding: 10px 16px; display: flex; justify-content: center; gap: 12px; align-items: center;
+  }
+  .status { font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>オリジナル会話リスニング練習</h1>
+    <div class="controls">
+      <select id="sceneSelect" title="シーン切替"></select>
+      <button id="renameSceneBtn" title="表示中のシーン名を変更">名前変更</button>
+      <button id="deleteSceneBtn" class="danger" title="表示中のシーンを削除">削除</button>
+      <button id="openImportBtn">＋ 新しい台本</button>
+      <button id="exportBtn" title="引っ越し・バックアップ用">JSON保存</button>
+      <button id="importJsonBtn">JSON読込</button>
+      <input type="file" id="jsonFileInput" accept=".json" style="display:none">
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="controls">
+      <label class="status">速度
+        <select id="rateSelect">
+          <option value="0.7">0.7x</option>
+          <option value="0.85">0.85x</option>
+          <option value="1.0" selected>1.0x</option>
+          <option value="1.15">1.15x</option>
+          <option value="1.3">1.3x</option>
+        </select>
+      </label>
+      <label class="status">自分役(無音)
+        <select id="muteRoleSelect">
+          <option value="">なし（全員再生）</option>
+        </select>
+      </label>
+    </div>
+    <div class="controls">
+      <button id="toggleEnBtn">英文を隠す</button>
+      <button id="toggleJaBtn">和訳を隠す</button>
+      <button id="toggleStarOnlyBtn">苦手のみ</button>
+    </div>
+  </div>
+  <div id="linesContainer"></div>
+</main>
+
+<div class="footer-bar">
+  <button id="playAllBtn" class="primary">▶ 連続再生</button>
+  <button id="stopBtn">■ 停止</button>
+  <span class="status" id="progressText">保存済み（ローカル専用）</span>
+</div>
+
+<dialog id="importDialog">
+  <h2 style="margin:0 0 8px;font-size:16px;">新しい台本を追加</h2>
+  <div>
+    <label class="status">シーン名</label><br>
+    <input type="text" id="newSceneTitle" placeholder="例：カフェでの雑談" style="width:100%;margin-top:4px;">
+  </div>
+  <div style="margin-top:12px;">
+    <label class="status">台本データ（1行1セリフ）</label>
+    <div class="hint">形式：<code>話者 | 英語のセリフ | 日本語訳</code>（日本語訳は省略可）</div>
+    <textarea id="newSceneBody" placeholder="A | How's it going? | 調子どう？&#10;B | Not bad, just tired. | まあまあ、ちょっと疲れた。"></textarea>
+  </div>
+  <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+    <button id="cancelImportBtn">キャンセル</button>
+    <button id="saveImportBtn" class="primary">このシーンを保存</button>
+  </div>
+</dialog>
+
+<script>
+const STORAGE_KEY = "local_dialogue_trainer_v2";
+
+const DEFAULT_SCENES = [
+  {
+    id: "orig_scene1",
+    title: "シーン1：法人化と元手の出どころ",
+    lines: [
+      { id: "o1_1", speaker: "B", en: "I started out investing with 800 grand of my own money. Hit over 30% returns at first, then it just went up and down after that.", ja: "自己資金80万ドルで投資運用を始めて、最初は収益率30％超えたんだけど、そのあとは上がったり下がったりでね。" },
+      { id: "o1_2", speaker: "A", en: "You never incorporated? Not once in ten years?", ja: "10年間、一度も法人化してないのか？" },
+      { id: "o1_3", speaker: "B", en: "Yeah, pretty much. Didn't really see the point. I'm not borrowing from any bank. I get how leverage works, sure, but I'm doing this for fun—explaining all that crap to bankers is just a hassle.", ja: "まあそう、特に必要なかったから。銀行から借りてないし。レバレッジの効果は分かってるけど、趣味でやってるのに説明とか面倒くさいだろ。" },
+      { id: "o1_4", speaker: "A", en: "Rich kid?", ja: "金持ちのボンボンか？" },
+      { id: "o1_5", speaker: "B", en: "Nope.", ja: "いいえ。" },
+      { id: "o1_6", speaker: "A", en: "Then where'd you get the seed money?", ja: "じゃあ元手の資金はどこから出たんだ？" },
+      { id: "o1_7", speaker: "B", en: "A friend I started with had the cash, so she pitched the idea to me.", ja: "一緒に始めた友達が資金を持ってて、彼女に持ちかけられたんだよ。" },
+      { id: "o1_8", speaker: "A", en: "Where'd you meet her?", ja: "どこで知り合った？" },
+      { id: "o1_9", speaker: "B", en: "Poker club in Singapore. We were sitting right next to each other at the same table. Introduced ourselves—she said she was from Paris. Turns out she'd just lived there for years. She's actually from Ukraine.", ja: "シンガポールのポーカークラブ。同じテーブルの隣に座って自己紹介したんだ。パリから来たって言ってたんだけど、長年住んでただけで本当の故郷はウクライナだった。" },
+      { id: "o1_10", speaker: "A", en: "Okay, so where'd she get the money?", ja: "で、彼女の資金はどこから？" },
+      { id: "o1_11", speaker: "B", en: "No idea. I was curious, yeah, but prying into a friend's business feels tacky, so I never asked. Look, she's solid. No red flags character-wise.", ja: "よく知らない。気になったけど、友情があるのに詮索するのは野暮だろ？だから聞いてない。とにかく人格的には問題ないよ。" },
+      { id: "o1_12", speaker: "A", en: "And what exactly does \"solid character\" look like to you?", ja: "人格って、具体的にどう見えてるんだ？" },
+      { id: "o1_13", speaker: "B", en: "She's not the outgoing type. Or rather, she's not smooth enough to pull off a scam.", ja: "社交的なタイプじゃないんだ。というか、詐欺をうまくやれるほど社交的じゃない。" },
+      { id: "o1_14", speaker: "A", en: "Big spender?", ja: "金遣いは荒い方か？彼女は。" },
+      { id: "o1_15", speaker: "B", en: "Not really, no.", ja: "別にそんなことはないな。" },
+      { id: "o1_16", speaker: "A", en: "Think she's some rich guy's daughter?", ja: "金持ちの娘だと思うか？" },
+      { id: "o1_17", speaker: "B", en: "Who knows? I wouldn't know how to tell.", ja: "さあね。どうやって見分けるのか知らないし。" },
+      { id: "o1_18", speaker: "A", en: "Look, I'm not trying to force a stereotype here, but she let you think she was a Parisian when you met, and then it turns out she's from Eastern Europe—doesn't that scream shady to you? And honestly, before we even get to that, a young woman approaching a guy at a poker club? That's literally textbook investment scam.", ja: "ステレオタイプに当てはめたいわけじゃないが、最初にパリジェンヌだと誤解させといて実は東欧出身って時点で、悪い意味で怪しくないか？いや、その前に若い女がポーカークラブで男に声かけるって、投資詐欺の典型的な手口だぞ。" },
+      { id: "o1_19", speaker: "B", en: "First of all, I approached her. And clearly she wasn't a scammer.", ja: "まず、声かけたのは俺だし。結果的に詐欺師じゃなかったってことだろ。" },
+      { id: "o1_20", speaker: "A", en: "So you still have no clue who she really is, yet you've built this whole bond of trust with her.", ja: "すると、あなたは彼女が誰だかいまだに知らないのに、信頼関係は築けてるってことか。" },
+      { id: "o1_21", speaker: "B", en: "Pretty much. As long as I know what food she likes, I'm good.", ja: "まあそうだな。食べ物の好みくらい分かってれば、問題ないよ。" }
+    ]
+  },
+  {
+    id: "orig_scene2",
+    title: "シーン2：彼女の資金が思った以上にデカい",
+    lines: [
+      { id: "o2_1", speaker: "A", en: "Wait—hold on. If you never asked where her money came from, how much are we actually talking about here?", ja: "待てよ。資金の出どころを聞いたことないってことは、実際いくらの話なんだ？" },
+      { id: "o2_2", speaker: "B", en: "More than my 800 grand, obviously. Enough that she doesn't flinch when a position drops fifteen percent overnight.", ja: "俺の80万ドルより多いのは確かだな。一晩でポジションが15％下がっても、眉ひとつ動かさないくらいには。" },
+      { id: "o2_3", speaker: "A", en: "Okay, that's either generational wealth or money she can't afford to put in a normal bank.", ja: "そりゃ、親の代からの資産か、普通の銀行に入れられないカネのどっちかだろ。" },
+      { id: "o2_4", speaker: "B", en: "You watch way too many spy movies. Maybe she just doesn't like explaining herself to compliance officers either.", ja: "スパイ映画の見すぎだって。彼女も俺と同じで、コンプライアンス担当にいちいち説明するのを面倒くさがってるだけかもしれないだろ。" },
+      { id: "o2_5", speaker: "A", en: "Yeah, right. Nobody in Singapore just accidentally stays quiet about millions.", ja: "ああ、そうだろうな。シンガポールで何百万ドルもの話をしてるやつが、偶然だんまり決め込むわけない。" },
+      { id: "o2_6", speaker: "B", en: "Look, she wired her share clean, through a legit broker, zero drama. What am I supposed to do, hire a private investigator to ruin a good partnership?", ja: "いいか、彼女はまともな証券会社経由で、何のトラブルもなくきっちり送金してきたんだぞ。わざわざ探偵でも雇って、うまくいってるパートナーシップを壊せってのか？" },
+      { id: "o2_7", speaker: "A", en: "No, I'm just saying—when the music stops, you're the guy holding the bag if her name isn't on the paperwork.", ja: "いや、言いたいのは——いざって時、書類に彼女の名前がなかったら、ケツを拭くのはお前になるぞってことだ。" },
+      { id: "o2_8", speaker: "B", en: "Her name's on everything it needs to be on. Besides, if she wanted to vanish, she had three years and a bull market to do it.", ja: "必要な書類には全部彼女の名前も入ってるよ。それに、もし消える気だったなら、この3年間の上げ相場のどこかでとっくに消えてる。" }
+    ]
+  },
+  {
+    id: "orig_scene3",
+    title: "シーン3：最初の夜のすれ違い",
+    lines: [
+      { id: "o3_1", speaker: "A", en: "Fine, drop the money angle. Tell me this—how did you even end up sitting next to her?", ja: "わかった、金の話はもういい。これだけ教えてくれ——そもそもどうやって彼女の隣に座ることになったんだ？" },
+      { id: "o3_2", speaker: "B", en: "Pure bad luck on the waitlist. Only open seat at the whole table.", ja: "順番待ちの運が悪かっただけ。テーブル全体で空いてたのがそこだけだった。" },
+      { id: "o3_3", speaker: "A", en: "And you just casually brought up investing at a poker table?", ja: "それで、ポーカーのテーブルで casually 投資の話を持ち出したと？" },
+      { id: "o3_4", speaker: "B", en: "No, she was bluffing terribly and losing chips fast, so I told her she played like someone who hated cash.", ja: "いや、彼女が下手なブラフ連発でガンガンチップを溶かしてたから、「現金が嫌いな人みたいな打ち方ですね」って言ったんだよ。" },
+      { id: "o3_5", speaker: "A", en: "Smooth. Very smooth.", ja: "うまいね。実にうまい。" },
+      { id: "o3_6", speaker: "B", en: "Hey, she laughed. Then she said she'd rather lose to a bad hand than leave it sitting in euros doing nothing.", ja: "おい、彼女笑ってたぞ。それで「ユーロで眠らせておくくらいなら、悪い手で負けた方がマシ」って言い返してきたんだ。" },
+      { id: "o3_7", speaker: "A", en: "Okay, I'll admit, that's a pretty sharp line.", ja: "まあ、そりゃ確かにキレのある返しだな。" },
+      { id: "o3_8", speaker: "B", en: "Right? That's when I realized she wasn't there to hustle anyone. She just hated boredom.", ja: "だろ？その瞬間に分かったんだ。誰かをハメに来たんじゃなくて、ただ退屈が嫌いなだけなんだなって。" }
+    ]
+  },
+  {
+    id: "orig_scene4",
+    title: "シーン4：Aが自分も入れてくれと切り出す",
+    lines: [
+      { id: "o4_1", speaker: "A", en: "So... hypothetically. If someone wanted to put, say, a hundred grand in with you two—just to see how you operate—what would she say?", ja: "それで……仮の話だけど。もし誰かが、そうだな、10万ドルくらい2人に預けたいって言ったら——運用をちょっと見てみたいだけで——彼女は何て言うと思う？" },
+      { id: "o4_2", speaker: "B", en: "Wait a second. Five minutes ago you were convinced she was running a classic Eastern European scam.", ja: "ちょっと待てよ。5分前まで、お前これ典型的な東欧系の詐欺だって確信してたよな？" },
+      { id: "o4_3", speaker: "A", en: "I'm thorough, not closed-minded. Good numbers are good numbers.", ja: "俺は慎重なだけで、頭が固いわけじゃない。いい数字はいい数字だろ。" },
+      { id: "o4_4", speaker: "B", en: "She'd say no. Actually, she wouldn't even let me finish the sentence.", ja: "断るね。ていうか、俺が最後まで言い終わる前に遮ると思う。" },
+      { id: "o4_5", speaker: "A", en: "Why? You don't want outside capital?", ja: "なんでだ？外部の資金はいらないのか？" },
+      { id: "o4_6", speaker: "B", en: "Not yours. No offense, but you'd be texting me every Tuesday asking why a chart looks weird. I don't want a boss.", ja: "お前のはいらない。悪気はないけど、お前絶対毎週火曜日に「なんでこのチャート変なの？」って連絡してくるだろ。上司はいらないんだよ。" },
+      { id: "o4_7", speaker: "A", en: "Fair enough. I probably would.", ja: "……まあ、確かに送るだろうな。" }
+    ]
+  },
+  {
+    id: "orig_scene5",
+    title: "シーン5：空港ラウンジの隣の席（別場面）",
+    lines: [
+      { id: "o5_1", speaker: "B", en: "Tell me you're not actually trying to get work done on a laptop this small during a three-hour layover.", ja: "まさか3時間の乗り継ぎで、そんなちっちゃいノートPC開いて仕事片付ける気じゃないだろ？" },
+      { id: "o5_2", speaker: "A", en: "Trying to. Deadlines don't care about flight delays.", ja: "片付けるつもりだよ。締め切りはフライトの遅延なんて気にしないからな。" },
+      { id: "o5_3", speaker: "B", en: "Man, you're dedicated. I stopped opening email at airports two years ago. Best decision I ever made.", ja: "熱心だなあ。俺は2年前に空港でメール開くのやめたよ。人生で一番いい決断だった。" },
+      { id: "o5_4", speaker: "A", en: "Must be nice. What do you do when you're stuck waiting around?", ja: "結構な身分だな。足止め食らってる間、何して過ごしてるんだ？" },
+      { id: "o5_5", speaker: "B", en: "Read a book, eat whatever looks decent, maybe people-watch. Half the drama in an airport is better than Netflix anyway.", ja: "本を読んで、うまそうなものを適当に食べて、たまに人間観察かな。空港の人間ドラマって、だいたいNetflixより面白いだろ。" },
+      { id: "o5_6", speaker: "A", en: "Fair point. Though right now the only drama is my battery hitting twelve percent.", ja: "一理あるな。まあ今ここにある唯一のドラマは、俺のバッテリーが残り12％ってことだけだが。" },
+      { id: "o5_7", speaker: "B", en: "Outlet's right under your left armrest. You've been staring at the screen so hard you missed it.", ja: "コンセント、左のひじ掛けの真下にあるぞ。画面にらみすぎて見逃してるだけだ。" },
+      { id: "o5_8", speaker: "A", en: "Oh, seriously? You just saved my entire afternoon.", ja: "え、マジで？今日の午後まるごと救われたよ。" },
+      { id: "o5_9", speaker: "B", en: "Anytime. Just don't ask me to share my Wi-Fi when the terminal network dies.", ja: "どういたしまして。ターミナルのWi-Fiが落ちたとき、俺のポケットWi-Fi貸してくれってのだけはナシな。" }
+    ]
+  }
+];
+
+let state = loadState();
+let hideEn = false;
+let hideJa = false;
+let starOnly = false;
+let isPlayingAll = false;
+let playTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.scenes)) return parsed;
+    }
+  } catch (e) {}
+  return { scenes: JSON.parse(JSON.stringify(DEFAULT_SCENES)), stars: {}, currentSceneId: "orig_scene1" };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const starCount = Object.values(state.stars).filter(Boolean).length;
+  document.getElementById("progressText").textContent = `保存済み（全${state.scenes.length}シーン / 苦手: ${starCount}件）`;
+}
+
+function getCurrentScene() {
+  return state.scenes.find(s => s.id === state.currentSceneId) || state.scenes[0];
+}
+
+function renderSceneSelect() {
+  const sel = document.getElementById("sceneSelect");
+  sel.innerHTML = "";
+  state.scenes.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s.id;
+    opt.textContent = s.title;
+    if (s.id === state.currentSceneId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function renderMuteRoleSelect() {
+  const scene = getCurrentScene();
+  const sel = document.getElementById("muteRoleSelect");
+  if (!scene) { sel.innerHTML = `<option value="">なし</option>`; return; }
+  const prev = sel.value;
+  const roles = [...new Set(scene.lines.map(l => l.speaker))];
+  sel.innerHTML = `<option value="">なし（全員再生）</option>`;
+  roles.forEach(r => {
+    const opt = document.createElement("option");
+    opt.value = r;
+    opt.textContent = `${r} を無音にする`;
+    if (r === prev) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function renderLines() {
+  const scene = getCurrentScene();
+  const container = document.getElementById("linesContainer");
+  const muteRole = document.getElementById("muteRoleSelect").value;
+  container.innerHTML = "";
+  if (!scene) {
+    container.innerHTML = `<p class="status" style="text-align:center;padding:30px;">シーンがありません。</p>`;
+    return;
+  }
+  const list = starOnly ? scene.lines.filter(l => state.stars[l.id]) : scene.lines;
+  if (list.length === 0) {
+    container.innerHTML = `<p class="status" style="text-align:center;padding:30px;">表示するセリフがありません。</p>`;
+    return;
+  }
+  list.forEach((line, idx) => {
+    const card = document.createElement("div");
+    card.className = "line-card" + (muteRole && line.speaker === muteRole ? " muted-role" : "");
+    card.dataset.lineId = line.id;
+    const starred = !!state.stars[line.id];
+    card.innerHTML = `
+      <div class="line-top">
+        <span class="speaker">${escapeHtml(line.speaker)}</span>
+        <div class="line-actions">
+          <button class="play-one-btn" data-idx="${idx}">▶ 再生</button>
+          <button class="star-btn ${starred ? "starred" : ""}">${starred ? "★ 苦手" : "☆ 苦手"}</button>
+        </div>
+      </div>
+      <div class="en-text ${hideEn ? "blurred" : ""}">${escapeHtml(line.en)}</div>
+      ${line.ja ? `<div class="ja-text ${hideJa ? "blurred" : ""}">${escapeHtml(line.ja)}</div>` : ""}
+    `;
+    card.querySelector(".play-one-btn").onclick = () => { stopPlayback(); speakLine(line, card); };
+    card.querySelector(".star-btn").onclick = () => {
+      state.stars[line.id] = !state.stars[line.id];
+      saveState();
+      renderLines();
+    };
+    container.appendChild(card);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+function speakLine(line, cardEl, onEnd) {
+  document.querySelectorAll(".line-card.playing").forEach(el => el.classList.remove("playing"));
+  if (cardEl) { cardEl.classList.add("playing"); cardEl.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  const muteRole = document.getElementById("muteRoleSelect").value;
+  if (muteRole && line.speaker === muteRole) {
+    const waitMs = Math.max(1800, Math.min(5000, line.en.length * 60));
+    playTimer = setTimeout(() => { if (onEnd) onEnd(); }, waitMs);
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(line.en);
+  u.lang = "en-US";
+  u.rate = parseFloat(document.getElementById("rateSelect").value) || 1.0;
+  u.onend = () => { if (onEnd) onEnd(); };
+  u.onerror = () => { if (onEnd) onEnd(); };
+  window.speechSynthesis.speak(u);
+}
+
+function stopPlayback() {
+  isPlayingAll = false;
+  clearTimeout(playTimer);
+  window.speechSynthesis.cancel();
+  document.querySelectorAll(".line-card.playing").forEach(el => el.classList.remove("playing"));
+}
+
+function playAll() {
+  stopPlayback();
+  const scene = getCurrentScene();
+  if (!scene) return;
+  const list = starOnly ? scene.lines.filter(l => state.stars[l.id]) : scene.lines;
+  if (list.length === 0) return;
+  isPlayingAll = true;
+  let i = 0;
+  function next() {
+    if (!isPlayingAll || i >= list.length) { stopPlayback(); return; }
+    const line = list[i++];
+    const card = document.querySelector(`.line-card[data-line-id="${line.id}"]`);
+    speakLine(line, card, () => { playTimer = setTimeout(next, 350); });
+  }
+  next();
+}
+
+document.getElementById("sceneSelect").onchange = e => {
+  stopPlayback();
+  state.currentSceneId = e.target.value;
+  saveState();
+  renderMuteRoleSelect();
+  renderLines();
+};
+
+document.getElementById("renameSceneBtn").onclick = () => {
+  const scene = getCurrentScene();
+  if (!scene) return;
+  const nextTitle = prompt("新しいシーン名を入力してください：", scene.title);
+  if (nextTitle !== null && nextTitle.trim() !== "") {
+    scene.title = nextTitle.trim();
+    saveState();
+    renderSceneSelect();
+  }
+};
+
+document.getElementById("deleteSceneBtn").onclick = () => {
+  const scene = getCurrentScene();
+  if (!scene) return;
+  if (state.scenes.length <= 1) {
+    alert("最後の1シーンは削除できません。");
+    return;
+  }
+  if (!confirm(`「${scene.title}」を削除しますか？`)) return;
+  stopPlayback();
+  state.scenes = state.scenes.filter(s => s.id !== scene.id);
+  state.currentSceneId = state.scenes[0].id;
+  saveState();
+  renderSceneSelect();
+  renderMuteRoleSelect();
+  renderLines();
+};
+
+document.getElementById("muteRoleSelect").onchange = renderLines;
+document.getElementById("toggleEnBtn").onclick = e => { hideEn = !hideEn; e.target.classList.toggle("active", hideEn); renderLines(); };
+document.getElementById("toggleJaBtn").onclick = e => { hideJa = !hideJa; e.target.classList.toggle("active", hideJa); renderLines(); };
+document.getElementById("toggleStarOnlyBtn").onclick = e => { starOnly = !starOnly; e.target.classList.toggle("active", starOnly); renderLines(); };
+document.getElementById("playAllBtn").onclick = playAll;
+document.getElementById("stopBtn").onclick = stopPlayback;
+
+const dlg = document.getElementById("importDialog");
+document.getElementById("openImportBtn").onclick = () => dlg.showModal();
+document.getElementById("cancelImportBtn").onclick = () => dlg.close();
+document.getElementById("saveImportBtn").onclick = () => {
+  const title = document.getElementById("newSceneTitle").value.trim() || "無題シーン";
+  const body = document.getElementById("newSceneBody").value.trim();
+  if (!body) return;
+  const id = "custom_" + Date.now();
+  const lines = body.split("\n").map(l => l.trim()).filter(Boolean).map((row, idx) => {
+    const parts = row.split("|").map(p => p.trim());
+    if (parts.length >= 2) return { id: `${id}_${idx}`, speaker: parts[0] || "Speaker", en: parts[1], ja: parts[2] || "" };
+    return { id: `${id}_${idx}`, speaker: "Line", en: row, ja: "" };
+  });
+  state.scenes.push({ id, title, lines });
+  state.currentSceneId = id;
+  saveState();
+  renderSceneSelect();
+  renderMuteRoleSelect();
+  renderLines();
+  document.getElementById("newSceneTitle").value = "";
+  document.getElementById("newSceneBody").value = "";
+  dlg.close();
+};
+
+document.getElementById("exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "my_english_app_backup.json";
+  a.click();
+};
+document.getElementById("importJsonBtn").onclick = () => document.getElementById("jsonFileInput").click();
+document.getElementById("jsonFileInput").onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+      if (imported && Array.isArray(imported.scenes)) {
+        state = imported;
+        saveState();
+        renderSceneSelect();
+        renderMuteRoleSelect();
+        renderLines();
+      }
+    } catch (err) {
+      alert("JSONファイルの読み込みに失敗しました。");
+    }
+  };
+  reader.readAsText(file);
+};
+
+renderSceneSelect();
+renderMuteRoleSelect();
+renderLines();
+saveState();
+</script>
+</body>
+</html>
