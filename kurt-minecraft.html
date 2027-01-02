@@ -1,149 +1,170 @@
-// data.js - 第1弾（Scene 1: ワールド作成〜最初の夜 00:00 - 00:15）
-window.APP_DATA = window.APP_DATA || [];
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kurt Minecraft English</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #f6f7f9; color: #1f2328; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .scene-block { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .scene-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
+    .card.active { border-color: #2563eb; background: #eff6ff; }
+    .meta { font-size: 12px; color: #6b7280; display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .en { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .ja, .note { display: none; font-size: 14px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e5e7eb; }
+    .card.open .ja, .card.open .note { display: block; }
+    .note { color: #4b5563; }
+    button { border: 1px solid #d1d5db; background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+    button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="favFilterBtn">お気に入りのみ</button>
+    <select id="rateSelect">
+      <option value="0.8">0.8x</option>
+      <option value="1.0" selected>1.0x</option>
+      <option value="1.15">1.15x</option>
+    </select>
+    <span id="statusText"></span>
+  </div>
+  <div id="app"></div>
 
-window.APP_DATA.push(
-  {
-    id: "s1-01",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "00:00",
-    en: "My name is Kurt, and welcome to my first Minecraft video. It also happens to be my first video game commentary.",
-    ja: "僕の名前はKurtです。初めてのマイクラ動画へようこそ。実はゲーム実況自体もこれが初めてなんです。",
-    note: "It happens to be... ＝「たまたま〜でもある」「実は〜なんだ」。実況の挨拶でよく使える自然な言い回し。"
-  },
-  {
-    id: "s1-02",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "00:10",
-    en: "So hopefully, I'm not too terrible at it. But I guess I'll let you guys be the judge of that.",
-    ja: "まあ、あまりひどい出来じゃないといいんだけどね。そこはみんなの判断に任せることにするよ。",
-    note: "I'll let you guys be the judge of that. ＝「判断はみんなに任せるよ」。謙遜しつつ視聴者に語りかける定番フレーズ。"
-  },
-  {
-    id: "s1-03",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "00:18",
-    en: "As you can see, I've definitely played Minecraft before. There's a few worlds I already have going here, but for this, I want to create a brand new world.",
-    ja: "見ての通り、マイクラ自体は前にもプレイしたことがあるよ。いくつか進めているワールドもあるんだけど、今回はまったく新しいワールドを作りたいんだ。",
-    note: "have going ＝「（プロジェクトやワールドを）進行中で持っている」。brand new ＝「真新しい」。"
-  },
-  {
-    id: "s1-04",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "00:51",
-    en: "Snowy, nice little cliff here. Oh, pine trees. I don't think I've seen those before. But I'm getting ahead of myself.",
-    ja: "雪があって、いい感じの小さな崖があるね。おお、松の木だ。これは前に見たことないかも。っと、話が先に進みすぎたね。",
-    note: "I'm getting ahead of myself. ＝「先走っちゃったね／話が前後しちゃったね」。説明を仕切り直す時に便利。"
-  },
-  {
-    id: "s1-05",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "01:02",
-    en: "For those of you not familiar, Minecraft is, I guess, best described as a survival sandbox.",
-    ja: "よく知らない人のために説明すると、マイクラは「サバイバル・サンドボックス」って表現するのが一番しっくりくるかな。",
-    note: "For those of you not familiar ＝「馴染みのない方のために」。best described as... ＝「〜と表現するのが一番近い」。"
-  },
-  {
-    id: "s1-06",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "01:30",
-    en: "Basically, the name of the game is to create shelters and objects and whatever you really can think up, and also to survive.",
-    ja: "基本的には、シェルターやアイテムや思いつく限りのものを作って、そして生き残るっていうのがこのゲームの肝なんだ。",
-    note: "the name of the game ＝「（物事の）本質、肝、いちばん大事なポイント」。"
-  },
-  {
-    id: "s1-07",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "01:44",
-    en: "Right now, as I walk around, kind of get the lay of the land. Right now, it's pretty peaceful.",
-    ja: "今こうして歩き回りながら、周りの地形を把握してるところ。今のところ、かなり平和だね。",
-    note: "get the lay of the land ＝「土地の様子・状況・勝手をつかむ」。旅行や新しい環境でもそのまま使えるイディオム。"
-  },
-  {
-    id: "s1-08",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "02:15",
-    en: "Creepers are kind of interesting. I'll explain those when I get along to them and actually get to see one. Hopefully it won't kill me.",
-    ja: "クリーパーはなかなか面白いよ。実際に出会ったときに説明するね。まあ、殺されないといいんだけど。",
-    note: "when I get along to them ＝「そのあたりまで進んだら」。get to see ＝「見る機会がある」。"
-  },
-  {
-    id: "s1-09",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "03:09",
-    en: "So, first things first, you're going to need some wood. And for those of you who've never played, you get wood from trees, just like in real life.",
-    ja: "それじゃあ、まずは何より木が必要だね。やったことがない人向けに言うと、現実と同じで木から手に入れるよ。",
-    note: "first things first ＝「まずは一番大事なことから」。"
-  },
-  {
-    id: "s1-10",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "04:11",
-    en: "I also want to remember where I spawned because that will be important. If I do end up dying, I will end up spawning back exactly where I just spawned a few minutes ago.",
-    ja: "それと、スポーン地点も覚えておきたいんだ。もし死んじゃったら、さっき数分前に出たまったく同じ場所に復活することになるからね。",
-    note: "end up 〜ing ＝「結局〜することになる」。"
-  },
-  {
-    id: "s1-11",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "06:03",
-    en: "Now that I have this cobblestone, I can create a stone pickaxe, which is much more durable.",
-    ja: "丸石が手に入ったから、石のツルハシが作れるね。こっちの方がずっと頑丈だよ。",
-    note: "Now that 〜 ＝「〜したからには、〜になった今」。durable ＝「耐久性のある、頑丈な」。"
-  },
-  {
-    id: "s1-12",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "08:05",
-    en: "On the first time I played this game, I made the mistake of wandering off and creating a shelter miles away, and then I ended up dying.",
-    ja: "初めてこのゲームをやったとき、うろうろ離れて遠くにシェルターを作って、そのまま死んじゃうっていう失敗をやらかしたんだよね。",
-    note: "make the mistake of 〜ing ＝「〜するという間違いを犯す」。wander off ＝「ふらふらと離れる」。"
-  },
-  {
-    id: "s1-13",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "08:39",
-    en: "The sun's kind of going down, so what I'm just going to do is dig a cave and call that my shelter, just for the first night.",
-    ja: "日が沈みかけてきたから、今はとりあえず洞穴を掘って、初日だけのシェルターにすることにするよ。",
-    note: "call that 〜 ＝「それを〜ということにしておく、〜と呼ぶ」。"
-  },
-  {
-    id: "s1-14",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "12:15",
-    en: "In a recent update, the wool has become more useful, and you can make a bed out of the wool and the wood.",
-    ja: "最近のアップデートで羊毛がもっと役に立つようになって、羊毛と木でベッドが作れるようになったんだ。",
-    note: "make A out of B ＝「BからAを作る」。"
-  },
-  {
-    id: "s1-15",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "13:33",
-    en: "I kind of liked the challenge of having to survive the night. But to each his own.",
-    ja: "夜を耐え抜かなきゃいけないっていう挑戦、あれはあれで好きだったんだけどね。まあ、人それぞれかな。",
-    note: "to each his own ＝「人それぞれ／蓼食う虫も好き好き」。相手の好みを尊重するときに使える定番表現。"
-  },
-  {
-    id: "s1-16",
-    scene: 1,
-    sceneTitle: "Scene 1: ワールド作成〜最初の夜",
-    time: "14:34",
-    en: "So I'm going to cut it off right here, and we will continue our adventures in Minecraft on the next video. Thanks for watching.",
-    ja: "というわけで、今回はこのあたりで切り上げて、マイクラの冒険は次の動画で続けようと思います。見てくれてありがとう。",
-    note: "cut it off right here ＝「ここで切り上げる」。動画や配信の締めくくりにぴったりのフレーズ。"
-  }
-);
+  <!-- 追加したデータファイルをここで読み込む -->
+  <script src="kurt-mc-data-01.js"></script>
+  <script>
+    const FAV_KEY = "kurt_mc_favs_v1";
+    let favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+    let favOnly = false;
+    let stopQueue = false;
+
+    function pickFemaleVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = ["Google US English", "Samantha", "Ava", "Allison", "Victoria", "Microsoft Aria", "Microsoft Jenny", "Microsoft Zira"];
+      for (const name of preferred) {
+        const hit = voices.find(v => v.lang.startsWith("en") && v.name.includes(name));
+        if (hit) return hit;
+      }
+      return voices.find(v => v.lang === "en-US") || voices.find(v => v.lang.startsWith("en")) || null;
+    }
+
+    function speakOne(text, onEnd) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.pitch = 1.0;
+      u.rate = parseFloat(document.getElementById("rateSelect").value || "1.0");
+      const v = pickFemaleVoice();
+      if (v) u.voice = v;
+      u.onend = () => onEnd && onEnd();
+      u.onerror = () => onEnd && onEnd();
+      window.speechSynthesis.speak(u);
+    }
+
+    function playScene(items, idx = 0) {
+      stopQueue = false;
+      document.querySelectorAll(".card").forEach(el => el.classList.remove("active"));
+      if (idx >= items.length || stopQueue) {
+        document.getElementById("statusText").textContent = "";
+        return;
+      }
+      const item = items[idx];
+      const el = document.querySelector(`[data-id="${item.id}"]`);
+      if (el) {
+        el.classList.add("active");
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      document.getElementById("statusText").textContent = `再生中: ${idx + 1} / ${items.length}`;
+      speakOne(item.en, () => {
+        if (!stopQueue) playScene(items, idx + 1);
+      });
+    }
+
+    function render() {
+      const data = (window.APP_DATA || []).filter(d => !favOnly || favs.has(d.id));
+      const grouped = new Map();
+      for (const item of data) {
+        if (!grouped.has(item.scene)) grouped.set(item.scene, { title: item.sceneTitle || `Scene ${item.scene}`, items: [] });
+        grouped.get(item.scene).items.push(item);
+      }
+      const app = document.getElementById("app");
+      app.innerHTML = "";
+      if (!data.length) {
+        app.textContent = "表示できるデータがありません。kurt-mc-data-01.js の配置を確認してください。";
+        return;
+      }
+      for (const [, group] of grouped) {
+        const block = document.createElement("section");
+        block.className = "scene-block";
+        const head = document.createElement("div");
+        head.className = "scene-head";
+        const h2 = document.createElement("h2");
+        h2.textContent = group.title;
+        h2.style.fontSize = "16px";
+        h2.style.margin = "0";
+        const controls = document.createElement("div");
+        const playBtn = document.createElement("button");
+        playBtn.className = "primary";
+        playBtn.textContent = "▶ このシーンを連続再生";
+        playBtn.onclick = () => playScene(group.items, 0);
+        const stopBtn = document.createElement("button");
+        stopBtn.textContent = "⏹ 停止";
+        stopBtn.onclick = () => { stopQueue = true; window.speechSynthesis.cancel(); document.getElementById("statusText").textContent = ""; };
+        controls.append(playBtn, " ", stopBtn);
+        head.append(h2, controls);
+        block.append(head);
+
+        for (const item of group.items) {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.dataset.id = item.id;
+          card.onclick = () => card.classList.toggle("open");
+
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          const timeSpan = document.createElement("span");
+          timeSpan.textContent = item.time || "";
+          const actions = document.createElement("span");
+          const speakBtn = document.createElement("button");
+          speakBtn.textContent = "🔊";
+          speakBtn.onclick = (e) => { e.stopPropagation(); speakOne(item.en); };
+          const favBtn = document.createElement("button");
+          favBtn.textContent = favs.has(item.id) ? "♥" : "♡";
+          favBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (favs.has(item.id)) favs.delete(item.id); else favs.add(item.id);
+            localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
+            render();
+          };
+          actions.append(speakBtn, " ", favBtn);
+          meta.append(timeSpan, actions);
+
+          const en = document.createElement("div");
+          en.className = "en";
+          en.textContent = item.en;
+          const ja = document.createElement("div");
+          ja.className = "ja";
+          ja.textContent = item.ja;
+          const note = document.createElement("div");
+          note.className = "note";
+          note.textContent = item.note || "";
+
+          card.append(meta, en, ja, note);
+          block.append(card);
+        }
+        app.append(block);
+      }
+    }
+
+    document.getElementById("favFilterBtn").onclick = (e) => {
+      favOnly = !favOnly;
+      e.currentTarget.classList.toggle("primary", favOnly);
+      render();
+    };
+    window.speechSynthesis.onvoiceschanged = () => {};
+    render();
+  </script>
+</body>
+</html>
