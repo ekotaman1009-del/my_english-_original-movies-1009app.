@@ -1,0 +1,19 @@
+window.APP_DATA = window.APP_DATA || [];
+window.APP_DATA.push(
+  { id: "s6-01", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:31:47", en: "I've said that like three times already. So shut up and let's just get to it.", ja: "もう3回くらい同じことを言ってるね。だから黙って、さっさと始めよう。", note: "get to it ＝「（やるべきことに）取りかかる」。ここの shut up は自分へのツッコミ。" },
+  { id: "s6-02", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:32:10", en: "The sun is now rising in the east, and we are going to head out on adventure.", ja: "東から日が昇ってきた。さあ、冒険に出かけよう。", note: "head out ＝「出かける、出発する」。" },
+  { id: "s6-03", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:32:59", en: "So, unless I die, let's bid farewell to our log cabin.", ja: "というわけで、死なないかぎり、このログハウスともお別れだ。", note: "unless 〜 ＝「〜しないかぎり」。bid farewell to 〜 ＝「〜に別れを告げる」。" },
+  { id: "s6-04", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:33:57", en: "Plenty of daylight to make some good ground here.", ja: "明るい時間はたっぷりあるから、かなり進めそうだね。", note: "make good ground ＝「順調に距離をかせぐ」。plenty of 〜 ＝「たっぷりの〜」。" },
+  { id: "s6-05", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:34:06", en: "Did I shut my door in the log cabin?", ja: "ログハウスのドア、閉めたっけ？", note: "Did I 〜? ＝「〜したっけ？」。独り言でもよく使う。" },
+  { id: "s6-06", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:34:14", en: "Sometimes I'll have to turn around and go back, only to find that I did shut it.", ja: "引き返して戻ってみたら、結局ちゃんと閉まってた、なんてこともときどきあるよ。", note: "only to find that 〜 ＝「結局〜だと分かるだけ」。did shut は強調。" },
+  { id: "s6-07", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:35:27", en: "What can I talk about so it's not so boring for you guys?", ja: "みんなが退屈しないように、何を話せばいいかな？", note: "you guys ＝「みんな」。視聴者への呼びかけの定番。" },
+  { id: "s6-08", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:37:06", en: "Wouldn't be exploration if I didn't explore some areas.", ja: "いろんな場所を探検しなきゃ、探検とは言えないよね。", note: "It wouldn't be A if 〜 ＝「〜でなければAとは言えない」。主語 It の省略。" },
+  { id: "s6-09", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:37:55", en: "No matter whose YouTube videos you're watching, they're going to have a different experience each time.", ja: "誰のYouTube動画を見ても、毎回ちがう体験になるんだ。", note: "no matter whose 〜 ＝「誰の〜であっても」。" },
+  { id: "s6-10", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:38:37", en: "I forgot to build boats, but I guess I brought my workbench, so I can I can do that on the fly when I need.", ja: "ボートを作り忘れたけど、作業台は持ってきたから、必要になったらその場で作れるね。", note: "on the fly ＝「その場で、作業しながら」。" },
+  { id: "s6-11", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:38:53", en: "Since I'm not much of a creative person, I'm not going to be doing that.", ja: "僕はあまり創作が得意なタイプじゃないから、それはやらないかな。", note: "not much of a 〜 ＝「たいした〜ではない」。" },
+  { id: "s6-12", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:39:26", en: "Once you use a boat, you can't take it back out of the water.", ja: "ボートは一度使うと、水から引き上げられないんだ。", note: "once 〜 ＝「いったん〜すると」。" },
+  { id: "s6-13", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:42:56", en: "Or else this is going to get kind of out of hand.", ja: "そうしないと、ちょっと手に負えなくなりそうだ。", note: "or else ＝「さもないと」。get out of hand ＝「手に負えなくなる」。" },
+  { id: "s6-14", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:43:14", en: "But this'll do for now, I guess.", ja: "でも、とりあえずはこれで十分かな。", note: "This'll do. ＝「これで間に合う」。for now ＝「とりあえず」。" },
+  { id: "s6-15", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:43:43", en: "I don't want to get too comfortable because when morning comes, I want to set off again to the west.", ja: "あまり落ち着きすぎたくはないんだ。朝が来たら、また西へ出発したいからね。", note: "get comfortable ＝「くつろぐ、腰を落ち着ける」。set off ＝「出発する」。" },
+  { id: "s6-16", scene: 6, sceneTitle: "Scene 6: 旅立ち、西へ", time: "2:44:14", en: "So instead of rambling, I think I'll do just that.", ja: "だらだら話してないで、そうすることにするよ。", note: "ramble ＝「だらだら話す」。do just that ＝「まさにそうする」。" }
+);

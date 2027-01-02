@@ -1,174 +1,186 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kurt Minecraft English</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #f6f7f9; color: #1f2328; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
-    .scene-block { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    .scene-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
-    .card.active { border-color: #2563eb; background: #eff6ff; }
-    .meta { font-size: 12px; color: #6b7280; display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .en { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
-    .ja, .note { display: none; font-size: 14px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e5e7eb; }
-    .card.open .ja, .card.open .note { display: block; }
-    .note { color: #4b5563; }
-    button { border: 1px solid #d1d5db; background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
-    button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Kurt Minecraft English</title>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Kurt英語" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#f6f7f9" />
+<link rel="apple-touch-icon" href="kurt-icon.png" />
+<link rel="icon" href="kurt-icon.png" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif; margin: 0; background: #f6f7f9; color: #1f2328; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  header { position: sticky; top: 0; z-index: 5; background: #f6f7f9; border-bottom: 1px solid #dfe3e8; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+  .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 760px; margin: 0 auto; }
+  .tab { height: 44px; border: 1px solid #d1d5db; border-radius: 10px; background: #fff; font-size: 17px; font-weight: 600; padding: 0; }
+  .tab.on { background: #2f6b3a; border-color: #2f6b3a; color: #fff; }
+  @media (min-width: 700px) { .tabs { grid-template-columns: repeat(12, 1fr); } }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 12px calc(96px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  h1 small { display: block; font-size: 13px; font-weight: 400; color: #57606a; }
+  h2 { font-size: 15px; margin: 18px 0 8px; }
+  .card { background: #fff; border: 1px solid #e1e4e8; border-radius: 12px; padding: 12px 8px 14px 14px; margin-bottom: 10px; cursor: pointer; scroll-margin: 120px 0 110px; }
+  .card.active { border-color: #2f6b3a; background: #eef7ef; }
+  .row { display: flex; align-items: center; }
+  .time { flex: 1; font-size: 13px; color: #57606a; }
+  .icon { width: 44px; height: 44px; border: 0; background: none; font-size: 20px; padding: 0; }
+  .fav.on { color: #c81e4a; }
+  .en { font-size: 18px; line-height: 1.5; font-weight: 600; padding-right: 6px; }
+  .more { display: none; margin: 10px 6px 0 0; padding-top: 10px; border-top: 1px dashed #d1d5db; font-size: 16px; line-height: 1.6; }
+  .note { font-size: 14px; color: #57606a; margin-top: 6px; }
+  .card.open .more { display: block; }
+  .next { width: 100%; min-height: 50px; border: 1px solid #d1d5db; border-radius: 12px; background: #fff; font-weight: 600; }
+  .empty { padding: 40px 12px; text-align: center; color: #57606a; line-height: 1.7; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #fff; border-top: 1px solid #dfe3e8; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .bar { display: flex; gap: 8px; max-width: 736px; margin: 0 auto; }
+  .bar button { height: 50px; border: 1px solid #d1d5db; border-radius: 12px; background: #fff; font-weight: 600; font-size: 15px; padding: 0 4px; min-width: 62px; white-space: nowrap; }
+  .bar #play { flex: 1; background: #2f6b3a; border-color: #2f6b3a; color: #fff; font-size: 16px; }
+  .bar #play.on { background: #b42318; border-color: #b42318; }
+  .bar .on:not(#play) { background: #e3f1e5; border-color: #2f6b3a; }
+</style>
 </head>
 <body>
-  <div class="toolbar">
-    <button id="favFilterBtn">お気に入りのみ</button>
-    <select id="rateSelect">
-      <option value="0.8">0.8x</option>
-      <option value="1.0" selected>1.0x</option>
-      <option value="1.15">1.15x</option>
-    </select>
-    <span id="statusText"></span>
-  </div>
-  <div id="app"></div>
+<header><nav class="tabs" id="tabs" aria-label="シーン"></nav></header>
+<main id="app"></main>
+<footer><div class="bar">
+  <button id="play">▶ 連続再生</button>
+  <button id="rate" aria-label="読み上げの速さ">1.0x</button>
+  <button id="openAll" aria-pressed="false">和訳</button>
+  <button id="favOnly" aria-pressed="false" aria-label="お気に入りだけ表示">♥ だけ</button>
+</div></footer>
 
-  <!-- 追加したデータファイルをここで読み込む -->
-  <script src="kurt-mc-data-01.js"></script>
-  <script src="kurt-mc-data-02.js"></script>
-  <script src="kurt-mc-data-03.js"></script>
-  <script src="kurt-mc-data-04.js"></script>
-  <script src="kurt-mc-data-05.js"></script>
-  <script>
-    const FAV_KEY = "kurt_mc_favs_v1";
-    let favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
-    let favOnly = false;
-    let stopQueue = false;
+<!-- データファイルをここで読み込む -->
+<script src="kurt-mc-data-01.js"></script>
+<script src="kurt-mc-data-02.js"></script>
+<script src="kurt-mc-data-03.js"></script>
+<script src="kurt-mc-data-04.js"></script>
+<script src="kurt-mc-data-05.js"></script>
+<script src="kurt-mc-data-06.js"></script>
+<script src="kurt-mc-data-07.js"></script>
+<script src="kurt-mc-data-08.js"></script>
+<script src="kurt-mc-data-09.js"></script>
+<script src="kurt-mc-data-10.js"></script>
+<script src="kurt-mc-data-11.js"></script>
+<script src="kurt-mc-data-12.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
-    function pickFemaleVoice() {
-      const voices = window.speechSynthesis.getVoices();
-      const preferred = ["Google US English", "Samantha", "Ava", "Allison", "Victoria", "Microsoft Aria", "Microsoft Jenny", "Microsoft Zira"];
-      for (const name of preferred) {
-        const hit = voices.find(v => v.lang.startsWith("en") && v.name.includes(name));
-        if (hit) return hit;
-      }
-      return voices.find(v => v.lang === "en-US") || voices.find(v => v.lang.startsWith("en")) || null;
+  const DATA = window.APP_DATA || [];
+  const SCENES = [...new Set(DATA.map(d => d.scene))].sort((a, b) => a - b);
+  const titleOf = (n) => DATA.find(d => d.scene === n).sceneTitle;
+  const FAV_KEY = "kurt_mc_favs_v1";           // 以前のお気に入りをそのまま引き継ぐ
+  const RATES = [0.8, 1.0, 1.15];
+  const favs = new Set(load(FAV_KEY, []));
+  let scene = load("kurt_mc_scene", 1);
+  if (!SCENES.includes(scene)) scene = SCENES[0];
+  let rate = load("kurt_mc_rate", 1.0);
+  let favOnly = false, openAll = false;
+  let run = 0, playing = false;                 // run: 古い再生の続きが走らないようにする番号
+
+  function pickVoice() {
+    const vs = speechSynthesis.getVoices();
+    for (const n of ["Google US English", "Samantha", "Ava", "Allison", "Victoria", "Microsoft Aria", "Microsoft Jenny", "Microsoft Zira"]) {
+      const v = vs.find(v => v.lang.startsWith("en") && v.name.includes(n));
+      if (v) return v;
     }
-
-    function speakOne(text, onEnd) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
-      u.pitch = 1.0;
-      u.rate = parseFloat(document.getElementById("rateSelect").value || "1.0");
-      const v = pickFemaleVoice();
-      if (v) u.voice = v;
-      u.onend = () => onEnd && onEnd();
-      u.onerror = () => onEnd && onEnd();
-      window.speechSynthesis.speak(u);
-    }
-
-    function playScene(items, idx = 0) {
-      stopQueue = false;
-      document.querySelectorAll(".card").forEach(el => el.classList.remove("active"));
-      if (idx >= items.length || stopQueue) {
-        document.getElementById("statusText").textContent = "";
-        return;
-      }
-      const item = items[idx];
-      const el = document.querySelector(`[data-id="${item.id}"]`);
-      if (el) {
-        el.classList.add("active");
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      document.getElementById("statusText").textContent = `再生中: ${idx + 1} / ${items.length}`;
-      speakOne(item.en, () => {
-        if (!stopQueue) playScene(items, idx + 1);
-      });
-    }
-
-    function render() {
-      const data = (window.APP_DATA || []).filter(d => !favOnly || favs.has(d.id));
-      const grouped = new Map();
-      for (const item of data) {
-        if (!grouped.has(item.scene)) grouped.set(item.scene, { title: item.sceneTitle || `Scene ${item.scene}`, items: [] });
-        grouped.get(item.scene).items.push(item);
-      }
-      const app = document.getElementById("app");
-      app.innerHTML = "";
-      if (!data.length) {
-        app.textContent = "表示できるデータがありません。kurt-mc-data-01.js の配置を確認してください。";
-        return;
-      }
-      for (const [, group] of grouped) {
-        const block = document.createElement("section");
-        block.className = "scene-block";
-        const head = document.createElement("div");
-        head.className = "scene-head";
-        const h2 = document.createElement("h2");
-        h2.textContent = group.title;
-        h2.style.fontSize = "16px";
-        h2.style.margin = "0";
-        const controls = document.createElement("div");
-        const playBtn = document.createElement("button");
-        playBtn.className = "primary";
-        playBtn.textContent = "▶ このシーンを連続再生";
-        playBtn.onclick = () => playScene(group.items, 0);
-        const stopBtn = document.createElement("button");
-        stopBtn.textContent = "⏹ 停止";
-        stopBtn.onclick = () => { stopQueue = true; window.speechSynthesis.cancel(); document.getElementById("statusText").textContent = ""; };
-        controls.append(playBtn, " ", stopBtn);
-        head.append(h2, controls);
-        block.append(head);
-
-        for (const item of group.items) {
-          const card = document.createElement("div");
-          card.className = "card";
-          card.dataset.id = item.id;
-          card.onclick = () => card.classList.toggle("open");
-
-          const meta = document.createElement("div");
-          meta.className = "meta";
-          const timeSpan = document.createElement("span");
-          timeSpan.textContent = item.time || "";
-          const actions = document.createElement("span");
-          const speakBtn = document.createElement("button");
-          speakBtn.textContent = "🔊";
-          speakBtn.onclick = (e) => { e.stopPropagation(); speakOne(item.en); };
-          const favBtn = document.createElement("button");
-          favBtn.textContent = favs.has(item.id) ? "♥" : "♡";
-          favBtn.onclick = (e) => {
-            e.stopPropagation();
-            if (favs.has(item.id)) favs.delete(item.id); else favs.add(item.id);
-            localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
-            render();
-          };
-          actions.append(speakBtn, " ", favBtn);
-          meta.append(timeSpan, actions);
-
-          const en = document.createElement("div");
-          en.className = "en";
-          en.textContent = item.en;
-          const ja = document.createElement("div");
-          ja.className = "ja";
-          ja.textContent = item.ja;
-          const note = document.createElement("div");
-          note.className = "note";
-          note.textContent = item.note || "";
-
-          card.append(meta, en, ja, note);
-          block.append(card);
-        }
-        app.append(block);
-      }
-    }
-
-    document.getElementById("favFilterBtn").onclick = (e) => {
-      favOnly = !favOnly;
-      e.currentTarget.classList.toggle("primary", favOnly);
-      render();
+    return vs.find(v => v.lang === "en-US") || vs.find(v => v.lang.startsWith("en")) || null;
+  }
+  let utter;                                    // 参照を残さないと途中で止まるブラウザがある
+  function speak(text, done) {
+    utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-US"; utter.rate = rate;
+    const v = pickVoice(); if (v) utter.voice = v;
+    utter.onend = done; utter.onerror = done;
+    speechSynthesis.speak(utter);
+  }
+  const clearActive = () => document.querySelectorAll(".card.active").forEach(c => c.classList.remove("active"));
+  function stop() {
+    run++; playing = false;
+    speechSynthesis.cancel(); clearActive();
+    $("play").textContent = "▶ 連続再生"; $("play").classList.remove("on");
+  }
+  function speakOne(item) { stop(); speak(item.en, () => {}); }
+  function playAll() {
+    const items = visible(); if (!items.length) return;
+    stop(); playing = true; const my = run; $("play").classList.add("on");
+    const step = (i) => {
+      if (my !== run) return;
+      if (i >= items.length) return stop();
+      clearActive();
+      const c = document.querySelector(`[data-id="${items[i].id}"]`);
+      if (c) { c.classList.add("active"); c.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      $("play").textContent = `■ 停止 ${i + 1}/${items.length}`;
+      speak(items[i].en, () => step(i + 1));
     };
-    window.speechSynthesis.onvoiceschanged = () => {};
-    render();
-  </script>
+    step(0);
+  }
+
+  const visible = () => favOnly ? DATA.filter(d => favs.has(d.id)) : DATA.filter(d => d.scene === scene);
+
+  function card(item) {
+    const c = el("div", "card" + (openAll ? " open" : "")); c.dataset.id = item.id;
+    c.onclick = () => c.classList.toggle("open");
+    const row = el("div", "row");
+    const sp = el("button", "icon", "🔊"); sp.setAttribute("aria-label", "この文を読み上げる");
+    sp.onclick = (e) => { e.stopPropagation(); speakOne(item); };
+    const fv = el("button", "icon fav"); fv.setAttribute("aria-label", "お気に入り");
+    const paint = () => { const on = favs.has(item.id); fv.textContent = on ? "♥" : "♡"; fv.classList.toggle("on", on); fv.setAttribute("aria-pressed", on); };
+    fv.onclick = (e) => { e.stopPropagation(); favs.has(item.id) ? favs.delete(item.id) : favs.add(item.id); save(FAV_KEY, [...favs]); paint(); };
+    paint();
+    row.append(el("span", "time", item.time), sp, fv);
+    const more = el("div", "more"); more.append(el("div", "ja", item.ja), el("div", "note", item.note));
+    c.append(row, el("div", "en", item.en), more);
+    return c;
+  }
+
+  function render() {
+    stop();
+    $("tabs").replaceChildren(...SCENES.map(n => {
+      const b = el("button", "tab" + (!favOnly && n === scene ? " on" : ""), String(n));
+      b.setAttribute("aria-label", titleOf(n));
+      if (!favOnly && n === scene) b.setAttribute("aria-current", "true");
+      b.onclick = () => go(n);
+      return b;
+    }));
+    const app = $("app"); app.replaceChildren();
+    const items = visible();
+    if (!DATA.length) app.append(el("p", "empty", "データを読み込めませんでした。通信を確認して開き直してください。"));
+    else if (favOnly) {
+      app.append(el("h1", "", "お気に入り"));
+      if (!items.length) app.append(el("p", "empty", "まだありません。文の右上の ♡ をタップすると、ここに集まります。"));
+      let last;
+      for (const it of items) { if (it.scene !== last) { app.append(el("h2", "", it.sceneTitle)); last = it.scene; } app.append(card(it)); }
+    } else {
+      const h = el("h1", "", titleOf(scene)); h.append(el("small", "", `${items.length}文・タップで和訳とメモ`));
+      app.append(h, ...items.map(card));
+      const nx = SCENES[SCENES.indexOf(scene) + 1];
+      if (nx) { const b = el("button", "next", `次へ：${titleOf(nx)}`); b.onclick = () => go(nx); app.append(b); }
+    }
+    $("rate").textContent = rate === 1 ? "1.0x" : rate + "x";
+    for (const [id, on] of [["openAll", openAll], ["favOnly", favOnly]]) { $(id).classList.toggle("on", on); $(id).setAttribute("aria-pressed", on); }
+  }
+  function go(n) { scene = n; favOnly = false; save("kurt_mc_scene", n); render(); scrollTo(0, 0); }
+
+  $("play").onclick = () => playing ? stop() : playAll();
+  $("rate").onclick = () => { rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; save("kurt_mc_rate", rate); $("rate").textContent = rate === 1 ? "1.0x" : rate + "x"; };
+  $("openAll").onclick = () => {
+    openAll = !openAll;
+    document.querySelectorAll(".card").forEach(c => c.classList.toggle("open", openAll));
+    $("openAll").classList.toggle("on", openAll); $("openAll").setAttribute("aria-pressed", openAll);
+  };
+  $("favOnly").onclick = () => { favOnly = !favOnly; render(); scrollTo(0, 0); };
+  speechSynthesis.getVoices();
+  render();
+</script>
 </body>
 </html>
