@@ -1,0 +1,19 @@
+window.APP_DATA = window.APP_DATA || [];
+window.APP_DATA.push(
+  { id: "s5-01", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:16:55", en: "For those of you just joining us, a little bit of a recap: I built my log cabin.", ja: "今回から見てくれている人のために、少しおさらい。僕はログハウスを建てました。", note: "For those of you just joining us ＝「今見始めた方のために」。recap ＝「おさらい」。" },
+  { id: "s5-02", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:17:28", en: "I had a bunch of chicken friends up in my house, and what I found down there was a bunch of redstone.", ja: "上の家にはニワトリの友達がいっぱいいて、地下で見つけたのは大量のレッドストーンだったんだ。", note: "a bunch of 〜 ＝「たくさんの〜」。what I found was 〜 ＝「見つけたのは〜」。" },
+  { id: "s5-03", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:18:30", en: "Knowing my luck, it's just probably over a hill, and I was just completely oblivious to it.", ja: "僕の運のなさからすると、たぶん丘のすぐ向こうにあって、まったく気づいてなかっただけなんだろうな。", note: "Knowing my luck ＝「僕の運のことだから（どうせ）」。oblivious to 〜 ＝「〜に気づいていない」。" },
+  { id: "s5-04", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:19:01", en: "And I only have three. So that'll have to wait.", ja: "でも3つしか持ってない。だから、それはまた今度だね。", note: "That'll have to wait. ＝「それは後回しにするしかない」。" },
+  { id: "s5-05", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:19:30", en: "I would hate to lose all this diamond by dying.", ja: "死んでこのダイヤを全部なくすなんて、絶対に嫌だよ。", note: "would hate to 〜 ＝「〜するのは絶対に嫌だ」。" },
+  { id: "s5-06", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:19:56", en: "Maybe I'll accidentally come upon it one time.", ja: "いつか偶然また見つけるかもしれないね。", note: "come upon 〜 ＝「〜に偶然出くわす」。" },
+  { id: "s5-07", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:21:37", en: "It'd be a shame if something were to happen to it.", ja: "それに何かあったら、残念だよねえ。", note: "悪役が遠回しに脅すときの決まり文句。ここではクリーパーのセリフのつもり。a shame ＝「残念なこと」。" },
+  { id: "s5-08", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:21:37", en: "Oh boy, that was a close one.", ja: "うわあ、今のは危なかった。", note: "That was a close one. ＝「危ないところだった」。" },
+  { id: "s5-09", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:22:04", en: "No time to linger.", ja: "ぐずぐずしてる暇はないね。", note: "linger ＝「いつまでもとどまる、長居する」。" },
+  { id: "s5-10", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:23:43", en: "I just kept on wandering and kept on walking in the complete opposite direction.", ja: "ずっとさまよい続けて、まったく逆の方向に歩き続けてたんだ。", note: "keep on 〜ing ＝「〜し続ける」。opposite direction ＝「反対方向」。" },
+  { id: "s5-11", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:24:25", en: "A sight for sore eyes.", ja: "見られて本当にうれしいよ。", note: "a sight for sore eyes ＝「見るだけでうれしくなるもの」。久しぶりに見た家への一言。" },
+  { id: "s5-12", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:24:46", en: "I just must have taken a wrong turn. Anyway, hindsight.", ja: "どこかで曲がる所を間違えたんだろうね。まあ、今だから言えることだけど。", note: "must have 過去分詞 ＝「〜したに違いない」。hindsight ＝「後知恵」。" },
+  { id: "s5-13", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:25:36", en: "That seems like a goal to just set off in one direction and see where it takes me.", ja: "ひとつの方向に出発して、どこにたどり着くか見てみる。それが目標になりそうだね。", note: "set off ＝「出発する」。see where it takes me ＝「成り行きに任せてみる」。" },
+  { id: "s5-14", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:27:13", en: "That'll come in handy when coming up against enemies and things like that.", ja: "敵なんかに立ち向かうときに役に立つよ。", note: "come in handy ＝「役に立つ」。come up against 〜 ＝「〜に直面する」。" },
+  { id: "s5-15", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:29:52", en: "So, a new era in our adventures begins.", ja: "さあ、僕らの冒険の新しい時代の始まりだ。", note: "era ＝「時代」。" },
+  { id: "s5-16", scene: 5, sceneTitle: "Scene 5: 帰り道〜西への旅立ち", time: "2:31:04", en: "I think I'll head west, and I'll just go in one direction so that the world will spawn in front of me.", ja: "西に向かおうと思う。目の前に世界が生成されていくように、ひたすら一方向に進むよ。", note: "head west ＝「西へ向かう」。so that 〜 ＝「〜するように」。spawn ＝「（ゲームで）出現する、生成される」。" }
+);
